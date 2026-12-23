@@ -9,7 +9,7 @@ export function CookieBanner() {
   return (
     <section className="cookies" aria-label="Cookie choice">
       <p>
-        <b>Can we use analytics cookies?</b> They show us how people use the site, with recordings of visits. Your data and charts are never included. If you decline, we only count visits anonymously, without cookies.
+        <b>Can we use analytics cookies?</b> They show us which pages and buttons people use. Your data and charts are never included. If you decline, we only collect anonymous stats, without cookies.
       </p>
       <div className="actions">
         <button className="btn" onClick={() => choose('declined')}>Decline</button>
