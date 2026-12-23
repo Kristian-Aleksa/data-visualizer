@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { paletteName, track } from '../analytics';
+import { analyticsAvailable, paletteName, track } from '../analytics';
 import { CATALOG, FAMILY_LABEL, KIND_LABEL } from '../charts/catalog';
 import { CHARTS, getChart } from '../charts/registry';
 import { APP_NAME } from '../config';
@@ -11,7 +11,6 @@ import { PRESETS, PRESET_ORDER, resolveTheme, type Theme } from '../core/theme';
 import type { Family, Kind } from '../core/types';
 import { useStore, type Doc } from '../state/store';
 import { Swatch } from '../ui/ColourPanel';
-import { CookieSettingsLink } from '../ui/CookieBanner';
 import { IconMoon, IconSun } from '../ui/icons';
 
 /** Live thumbnail, rendered only once it scrolls into view. */
@@ -147,7 +146,7 @@ export default function Gallery() {
 
       <footer className="g-foot">
         <span>Everything runs in your browser. Your data and charts are never uploaded.</span>
-        <CookieSettingsLink />
+        {analyticsAvailable() && <span>We count visits and clicks anonymously with PostHog and Vercel, without cookies.</span>}
       </footer>
     </div>
   );
