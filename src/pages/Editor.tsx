@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { usePostHog } from '@posthog/react';
+import { track } from '../analytics';
 import { CHARTS, getChart } from '../charts/registry';
 import { APP_NAME } from '../config';
 import { frameColors } from '../core/frame';
@@ -32,7 +32,6 @@ function isTyping(t: EventTarget | null): boolean {
 export default function Editor() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const posthog = usePostHog();
   const model = useChartModel(id);
   const store = useStore();
   const previewRef = useRef<PreviewHandle>(null);
@@ -59,12 +58,11 @@ export default function Editor() {
     if (dec.id.toUpperCase() === chartId) {
       if (dec.palette) useStore.getState().savePalette(dec.palette);
       useStore.getState().replaceDoc(chartId, dec.doc);
-      posthog?.capture('shared_chart_opened', { chart_id: chartId });
-      posthog?.logger.info('shared chart loaded from link', { chart_id: chartId });
+      track('shared_chart_opened', { chart_id: chartId });
       say('Loaded the shared chart. Undo (Ctrl+Z) goes back to your version.');
     }
     history.replaceState(null, '', location.pathname);
-  }, [chartId, say, posthog]);
+  }, [chartId, say]);
 
   useEffect(() => {
     if (model) document.title = `${model.def.id} ${model.def.name} · ${APP_NAME}`;
@@ -79,12 +77,12 @@ export default function Editor() {
     const url = `${location.origin}/chart/${chartId.toLowerCase()}#s=${encodeState(chartId, model.doc, model.palette)}`;
     navigator.clipboard.writeText(url).then(
       () => {
-        posthog?.capture('chart_share_link_copied', { chart_id: chartId });
+        track('chart_share_link_copied', { chart_id: chartId });
         say('Share link copied. Anyone with the link sees this exact chart.');
       },
       () => say('Couldn’t copy. Your browser blocked the clipboard.'),
     );
-  }, [model, chartId, say, posthog]);
+  }, [model, chartId, say]);
 
   const openSettings = async (f: File | undefined) => {
     if (!f) return;
@@ -100,7 +98,7 @@ export default function Editor() {
     }
     if (r.palette) store.savePalette(r.palette);
     store.replaceDoc(target.id, r.doc);
-    posthog?.capture('chart_settings_file_opened', { chart_id: target.id });
+    track('chart_settings_file_opened', { chart_id: target.id });
     if (target.id !== chartId) navigate(`/chart/${target.id.toLowerCase()}`);
     say(`Loaded settings for ${target.id} ${target.name}.`);
   };
@@ -181,7 +179,7 @@ export default function Editor() {
         </div>
         <button className="icon-btn" onClick={() => go(1)} title="Next chart (])" aria-label="Next chart"><IconNext /></button>
         <span className="spacer" />
-        {toast && <span className="status hide-narrow" role="status" style={{ padding: 0 }}>{toast}</span>}
+        {toast && <span className="status hide-narrow ph-no-capture" role="status" style={{ padding: 0 }}>{toast}</span>}
         <button className="icon-btn" onClick={() => store.undo(chartId)} disabled={!hist?.past.length} title="Undo (Ctrl+Z)" aria-label="Undo"><IconUndo /></button>
         <button className="icon-btn" onClick={() => store.redo(chartId)} disabled={!hist?.future.length} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><IconRedo /></button>
         <button className="icon-btn" onClick={() => store.reset(chartId)} title="Reset to defaults" aria-label="Reset to defaults"><IconReset /></button>
@@ -208,7 +206,9 @@ export default function Editor() {
           <DataPanel def={def} data={model.data} isDemo={!model.doc.data} issues={scene.issues} onChange={(d, k) => store.setData(chartId, d, k)} />
         </Section>
         <Section title="Text">
-          <SchemaFields fields={fields('text')} settings={settings} data={model.data} theme={model.theme} onChange={onChange} />
+          <div className="ph-no-capture">
+            <SchemaFields fields={fields('text')} settings={settings} data={model.data} theme={model.theme} onChange={onChange} />
+          </div>
         </Section>
         <Section title="Colour" count={model.theme.name}>
           <ColourPanel def={def} themeId={model.themeId} theme={model.theme} onPick={(t) => store.setTheme(chartId, t)} />

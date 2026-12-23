@@ -10,6 +10,7 @@ import { PRESETS, PRESET_ORDER, resolveTheme, type Theme } from '../core/theme';
 import type { Family, Kind } from '../core/types';
 import { useStore, type Doc } from '../state/store';
 import { Swatch } from '../ui/ColourPanel';
+import { CookieSettingsLink } from '../ui/CookieBanner';
 import { IconMoon, IconSun } from '../ui/icons';
 
 /** Live thumbnail, rendered only once it scrolls into view. */
@@ -93,7 +94,7 @@ export default function Gallery() {
             </button>
           ))}
           {palettes.map((p) => (
-            <button key={p.id} className="chip" aria-pressed={galleryTheme === `custom:${p.id}`} onClick={() => setGalleryTheme(`custom:${p.id}`)}>
+            <button key={p.id} className="chip ph-no-capture" aria-pressed={galleryTheme === `custom:${p.id}`} onClick={() => setGalleryTheme(`custom:${p.id}`)}>
               {p.name}
             </button>
           ))}
@@ -127,13 +128,13 @@ export default function Gallery() {
           const t = doc?.themeId ? resolveTheme(doc.themeId, palettes) : theme;
           return (
             <Link key={c.id} to={`/chart/${def.id.toLowerCase()}`} className="g-card">
-              <div className="g-thumb" style={{ background: def.card.dark ? t.dark.cardBg : t.bg }}>
+              <div className="g-thumb ph-no-capture" style={{ background: def.card.dark ? t.dark.cardBg : t.bg }}>
                 <Thumb def={def} doc={doc} theme={t} />
               </div>
               <div className="g-meta">
                 <span className="id">{def.id} · {FAMILY_LABEL[def.family]}</span>
                 <span className="name">{def.name}</span>
-                <span className="t">{String(doc?.settings.title ?? def.text.title)}</span>
+                <span className="t ph-no-capture">{String(doc?.settings.title ?? def.text.title)}</span>
               </div>
             </Link>
           );
@@ -141,7 +142,8 @@ export default function Gallery() {
       </div>
 
       <footer className="g-foot">
-        <span>Everything runs in your browser; nothing is uploaded.</span>
+        <span>Everything runs in your browser. Your data and charts are never uploaded.</span>
+        <CookieSettingsLink />
       </footer>
     </div>
   );

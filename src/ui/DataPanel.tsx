@@ -159,7 +159,7 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
   const csv = () => Papa.unparse({ fields: table.columns.map((c) => c.key), data: rows.map((r) => table.columns.map((c) => r[c.key] ?? '')) });
 
   return (
-    <div>
+    <div className="ph-no-capture">
       {tables.length > 1 && (
         <div className="tabs" role="tablist">
           {tables.map((t, i) => (

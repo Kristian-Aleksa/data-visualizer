@@ -71,7 +71,7 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
         {palettes.map((p) => {
           const t = themeFromPalette(p);
           return (
-            <button key={p.id} className="pal" aria-pressed={themeId === `custom:${p.id}`} onClick={() => onPick(`custom:${p.id}`)}>
+            <button key={p.id} className="pal ph-no-capture" aria-pressed={themeId === `custom:${p.id}`} onClick={() => onPick(`custom:${p.id}`)}>
               <Swatch theme={t} />
               <span>{p.name}</span>
             </button>

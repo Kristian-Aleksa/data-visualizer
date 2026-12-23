@@ -214,7 +214,7 @@ export function Section({ title, count, open = true, children }: { title: string
     <details className="sec" open={open}>
       <summary>
         {title}
-        {count && <span className="count">{count}</span>}
+        {count && <span className="count ph-no-capture">{count}</span>}
       </summary>
       <div className="sec-body">{children}</div>
     </details>

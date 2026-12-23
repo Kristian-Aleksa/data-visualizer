@@ -4,6 +4,7 @@ import Editor from './pages/Editor';
 import Embed from './pages/Embed';
 import Gallery from './pages/Gallery';
 import { useStore } from './state/store';
+import { CookieBanner } from './ui/CookieBanner';
 
 function NotFound() {
   return (
@@ -23,11 +24,14 @@ export default function App() {
     else root.dataset.ui = ui;
   }, [ui]);
   return (
-    <Routes>
-      <Route path="/" element={<Gallery />} />
-      <Route path="/chart/:id" element={<Editor />} />
-      <Route path="/embed/:id" element={<Embed />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<Gallery />} />
+        <Route path="/chart/:id" element={<Editor />} />
+        <Route path="/embed/:id" element={<Embed />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <CookieBanner />
+    </>
   );
 }
