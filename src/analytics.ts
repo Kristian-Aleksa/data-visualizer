@@ -1,7 +1,9 @@
 // Product analytics (PostHog), only on the hosted site and only after the visitor answers the
 // cookie banner. Nothing is loaded from or sent to PostHog before that.
-//   Accept:  visits, clicks, heatmaps and session replays, remembered with cookies.
-//   Decline: anonymous counts only. No cookies, no replays.
+//   Accept:  visits, clicks and heatmaps, remembered with cookies.
+//   Decline: the same, but anonymous and without cookies.
+// Session replays (recordings) are off. To use them, set disable_session_recording to false, turn them
+// on in PostHog, and say so in the cookie banner.
 // People's own work never leaves the browser: everything that shows it (data, chart text, charts,
 // exported code) has the class "ph-no-capture", every input is masked, and `scrub` removes the part
 // of an address after the #, because share links carry the whole chart there.
@@ -89,6 +91,7 @@ function load(): Promise<PostHog> {
       capture_exceptions: false,
       enable_recording_console_log: false,
       disable_surveys: true,
+      disable_session_recording: true,
       session_recording: { maskAllInputs: true, blockClass: 'ph-no-capture', captureJsonLd: false },
       before_send: (e: CaptureResult | null) => scrub(e),
     });
