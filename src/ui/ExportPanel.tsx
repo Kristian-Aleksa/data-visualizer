@@ -1,6 +1,7 @@
 // Export tabs: SVG (download / copy for Figma), MP4 (or WebM) video, and code.
 
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { usePostHog } from '@posthog/react';
 import { fontInfo } from '../core/fonts';
 import { frameColors } from '../core/frame';
 import type { Settings } from '../core/types';
@@ -55,6 +56,7 @@ function Seg<T extends string | number>({ value, options, onChange, label }: { v
 const fileBase = (m: ChartModel) => `${m.def.id.toLowerCase()}-${m.def.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progress: () => number; onOpenSettings: () => void }>(function ExportPanel({ model, progress, onOpenSettings }, ref) {
+  const posthog = usePostHog();
   const [tab, setTab] = useState<Tab>('svg');
   const [status, setStatus] = useState('');
   const sayTimer = useRef(0);
@@ -73,14 +75,17 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     try {
       say('Preparing SVG…');
       download(`${fileBase(model)}.svg`, await makeSvg(), 'image/svg+xml');
+      posthog?.capture('chart_svg_downloaded', { chart_id: model.def.id, frame: svgFrame, background: svgBg, text_mode: svgText });
       say('SVG downloaded.');
     } catch (e) {
+      posthog?.logger.error('chart svg export failed', { chart_id: model.def.id, action: 'download', error_message: (e as Error).message });
       say(`Couldn’t make the SVG: ${(e as Error).message}`);
     }
   };
   const copySvg = async () => {
     try {
       const ok = await copyText(await makeSvg());
+      if (ok) posthog?.capture('chart_svg_copied', { chart_id: model.def.id, frame: svgFrame, background: svgBg, text_mode: svgText });
       say(ok ? 'SVG copied. In Figma, paste with Ctrl+V (or Cmd+V).' : 'Your browser blocked the clipboard. Use Download instead.');
     } catch (e) {
       say(`Couldn’t make the SVG: ${(e as Error).message}`);
@@ -125,6 +130,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     try {
       const res = await exportVideo(model.def, model.input, { scale, fps, duration: effDuration, hold, loops, background: bg || frameBg, format }, setPct, abort.current.signal);
       download(`${fileBase(model)}.${res.ext}`, res.blob, res.blob.type);
+      posthog?.capture('chart_video_exported', { chart_id: model.def.id, format: res.ext, scale, fps, duration: effDuration, hold, loops, size_mb: +(res.blob.size / 1e6).toFixed(1) });
       const info = await probeVideo(res.blob).catch(() => null);
       setResult(
         info
@@ -132,6 +138,10 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
           : `Saved ${res.ext.toUpperCase()} (${(res.blob.size / 1e6).toFixed(1)} MB).`,
       );
     } catch (e) {
+      if ((e as Error).name !== 'AbortError') {
+        posthog?.capture('chart_video_export_failed', { chart_id: model.def.id, format, scale, fps, error_message: (e as Error).message });
+        posthog?.logger.error('chart video export failed', { chart_id: model.def.id, format, scale, fps, error_message: (e as Error).message });
+      }
       setResult((e as Error).name === 'AbortError' ? 'Export cancelled.' : `Video export failed: ${(e as Error).message}`);
     } finally {
       setBusy(false);
@@ -188,11 +198,18 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     json: '',
   };
 
+  const codeProps = () => ({ chart_id: model.def.id, code_type: codeTab, ...(codeTab === 'html' ? { html_mode: htmlMode } : {}), ...(codeTab === 'react' ? { language: reactLang } : {}), ...(codeTab === 'js' ? { language: jsLang } : {}) });
+  const copyCode = () =>
+    copyText(code).then((ok) => {
+      if (ok) posthog?.capture('chart_code_copied', codeProps());
+      return ok;
+    });
+
   useImperativeHandle(ref, () => ({
     run: () => {
       if (tab === 'svg') void downloadSvg();
       else if (tab === 'video') void runVideo();
-      else void copyText(code).then((ok) => say(ok ? 'Code copied.' : 'Couldn’t copy. Use Download instead.'));
+      else void copyCode().then((ok) => say(ok ? 'Code copied.' : 'Couldn’t copy. Use Download instead.'));
     },
     copySvg: () => void copySvg(),
   }));
@@ -368,16 +385,27 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
           )}
           <pre className="code-view" aria-label="Exported code">{code.length > 6000 ? `${code.slice(0, 6000)}\n… (${(code.length / 1024).toFixed(0)} KB in total — use Copy or Download)` : code}</pre>
           <div className="export-actions">
-            <button className="btn primary" onClick={() => download(codeFile[0], code, codeFile[1])}>
+            <button
+              className="btn primary"
+              onClick={() => {
+                download(codeFile[0], code, codeFile[1]);
+                posthog?.capture('chart_code_downloaded', codeProps());
+              }}
+            >
               <IconDownload /> Download
             </button>
-            <button className="btn" onClick={() => copyText(code).then((ok) => say(ok ? 'Copied.' : 'Couldn’t copy. Use Download instead.'))}>
+            <button className="btn" onClick={() => copyCode().then((ok) => say(ok ? 'Copied.' : 'Couldn’t copy. Use Download instead.'))}>
               <IconCopy /> Copy
             </button>
           </div>
           {codeTab === 'embed' && (
             <div style={{ padding: '0 14px 6px' }}>
-              <button className="btn small wide" onClick={() => copyText(embedUrl(location.origin, model.def.id, state)).then((ok) => say(ok ? 'Embed link copied.' : 'Couldn’t copy the link.'))}>
+              <button className="btn small wide" onClick={() =>
+                copyText(embedUrl(location.origin, model.def.id, state)).then((ok) => {
+                  if (ok) posthog?.capture('chart_embed_link_copied', { chart_id: model.def.id });
+                  say(ok ? 'Embed link copied.' : 'Couldn’t copy the link.');
+                })
+              }>
                 Copy the link only (for Notion)
               </button>
             </div>
