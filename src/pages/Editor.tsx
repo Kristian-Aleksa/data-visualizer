@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { track } from '../analytics';
+import { paletteName, track, trackOnce } from '../analytics';
 import { CHARTS, getChart } from '../charts/registry';
 import { APP_NAME } from '../config';
 import { frameColors } from '../core/frame';
@@ -68,6 +68,16 @@ export default function Editor() {
     if (model) document.title = `${model.def.id} ${model.def.name} · ${APP_NAME}`;
   }, [model]);
 
+  useEffect(() => {
+    const def = getChart(chartId);
+    if (def) track('chart_opened', { chart_id: def.id, chart_name: def.name, family: def.family });
+  }, [chartId]);
+
+  const pickTheme = useCallback((themeId: string) => {
+    useStore.getState().setTheme(chartId, themeId);
+    track('theme_changed', { theme: paletteName(themeId), chart_id: chartId });
+  }, [chartId]);
+
   const ids = CHARTS.map((c) => c.id);
   const idx = ids.indexOf(chartId);
   const go = useCallback((d: number) => navigate(`/chart/${ids[(idx + d + ids.length) % ids.length].toLowerCase()}`), [navigate, ids, idx]);
@@ -133,7 +143,7 @@ export default function Editor() {
         case 'l': case 'L': shareLink(); break;
         case '[': go(-1); break;
         case ']': go(1); break;
-        case '1': case '2': case '3': case '4': useStore.getState().setTheme(chartId, PRESET_ORDER[Number(k) - 1]); break;
+        case '1': case '2': case '3': case '4': pickTheme(PRESET_ORDER[Number(k) - 1]); break;
         case 'f': case 'F': p?.fit(); break;
         case '+': case '=': p?.zoom(1); break;
         case '-': case '_': p?.zoom(-1); break;
@@ -144,7 +154,7 @@ export default function Editor() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [chartId, go, shareLink]);
+  }, [chartId, go, shareLink, pickTheme]);
 
   if (!model) {
     return (
@@ -158,6 +168,7 @@ export default function Editor() {
 
   const { def, settings, scene } = model;
   const onChange = (key: string, v: Primitive | undefined) => {
+    trackOnce('chart_customized', { chart_id: chartId, setting: key });
     if (key === 'artboard' && v === 'custom') {
       store.setSettings(chartId, { artboard: 'custom', width: scene.width, height: scene.height });
       return;
@@ -211,7 +222,7 @@ export default function Editor() {
           </div>
         </Section>
         <Section title="Colour" count={model.theme.name}>
-          <ColourPanel def={def} themeId={model.themeId} theme={model.theme} onPick={(t) => store.setTheme(chartId, t)} />
+          <ColourPanel def={def} themeId={model.themeId} theme={model.theme} onPick={pickTheme} />
         </Section>
         <Section title="Chart options">
           <SchemaFields
@@ -220,6 +231,7 @@ export default function Editor() {
             data={model.data}
             onChange={onChange}
             onAction={(f) => {
+              trackOnce('chart_customized', { chart_id: chartId, setting: f.key });
               const r = f.run(model.data, settings);
               if (r.data) store.setData(chartId, r.data);
               if (r.settings) store.setSettings(chartId, r.settings);

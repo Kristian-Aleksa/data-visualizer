@@ -3,6 +3,7 @@
 
 import Papa from 'papaparse';
 import { useMemo, useRef, useState } from 'react';
+import { track, trackOnce } from '../analytics';
 import type { ChartDef } from '../core/chart';
 import type { Cell, ChartData, ColumnSpec, Issue, Row, TableSpec } from '../core/types';
 import { IconDownload, IconPlus, IconReset, IconTrash, IconUpload } from './icons';
@@ -52,6 +53,7 @@ interface Pending {
   headers: string[];
   rows: Record<string, string>[];
   mapping: Record<string, string>;
+  method: 'pasted' | 'uploaded';
 }
 
 function parseText(text: string): { headers: string[]; rows: Record<string, string>[] } | string {
@@ -107,6 +109,7 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
   const setRows = (next: Row[], coalesce?: string) => onChange({ ...data, [table.key]: next }, coalesce);
   const setCell = (r: number, col: ColumnSpec, value: string) => {
     const next = rows.map((row, i) => (i === r ? { ...row, [col.key]: value } : row));
+    trackOnce('data_added', { chart_id: def.id, method: 'typed' });
     setRows(next, `cell:${table.key}:${r}:${col.key}`);
   };
 
@@ -123,17 +126,18 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
         if (col) next[r][col.key] = String(v).trim();
       });
     });
+    track('data_added', { chart_id: def.id, method: 'pasted' });
     setRows(next);
   };
 
-  const startImport = (text: string) => {
+  const startImport = (text: string, method: Pending['method']) => {
     setError('');
     const parsed = parseText(text);
     if (typeof parsed === 'string') {
       setError(parsed);
       return;
     }
-    setPending({ table, ...parsed, mapping: guessMapping(table.columns, parsed.headers, parsed.rows) });
+    setPending({ table, method, ...parsed, mapping: guessMapping(table.columns, parsed.headers, parsed.rows) });
   };
 
   const applyImport = () => {
@@ -141,6 +145,7 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
     const next: Row[] = pending.rows.slice(0, pending.table.maxRows).map((r) =>
       Object.fromEntries(pending.table.columns.map((c) => [c.key, (pending.mapping[c.key] ? r[pending.mapping[c.key]] : '') as Cell])),
     );
+    track('data_added', { chart_id: def.id, method: pending.method });
     onChange({ ...data, [pending.table.key]: next });
     setPending(null);
     setPasteOpen(false);
@@ -153,7 +158,7 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
       setError('That file is over 5 MB. Please use a smaller file.');
       return;
     }
-    startImport(await f.text());
+    startImport(await f.text(), 'uploaded');
   };
 
   const csv = () => Papa.unparse({ fields: table.columns.map((c) => c.key), data: rows.map((r) => table.columns.map((c) => r[c.key] ?? '')) });
@@ -262,7 +267,7 @@ export function DataPanel({ def, data, isDemo, issues, onChange }: Props) {
             {error && <div className="notice err" style={{ margin: 0 }}>{error}</div>}
             <div className="actions">
               <button className="btn" onClick={() => setPasteOpen(false)}>Cancel</button>
-              <button className="btn primary" onClick={() => startImport(pasteText)}>Next</button>
+              <button className="btn primary" onClick={() => startImport(pasteText, 'pasted')}>Next</button>
             </div>
           </div>
         </div>
