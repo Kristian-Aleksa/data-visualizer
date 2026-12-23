@@ -2,7 +2,7 @@
 
 Graphit is a website for designing charts. Pick one of 65 chart designs, change its data, text, fonts, colours, layout, interactivity and animation, then export it as **SVG**, **MP4/WebM video** or **code** you can paste straight into a website or app.
 
-Everything runs in your browser. Your data and charts are never uploaded to a server.
+Everything runs in your browser. Your data and charts are never uploaded to a server. The hosted site measures visits with Vercel Web Analytics and, if a project token is set, PostHog (with a cookie banner); neither receives your data or charts.
 
 ![The Graphit gallery in the Wire palette](docs/screenshots/gallery-palette.png)
 

@@ -114,11 +114,11 @@ export const Preview = forwardRef<PreviewHandle, Props>(function Preview({ def, 
   return (
     <div className="stage">
       <div ref={viewRef} className={`stage-view${zoomMode !== 'fit' && scale > fitScale ? ' zoomed' : ''}`} style={{ display: 'grid', placeItems: 'center', overflow: zoomMode === 'fit' ? 'hidden' : 'auto' }}>
-        <div className="artboard" style={{ position: 'relative', left: 'auto', top: 'auto', width: Math.round(width * scale), height: Math.round(height * scale), margin: 24, overflow: 'hidden' }}>
+        <div className="artboard ph-no-capture" style={{ position: 'relative', left: 'auto', top: 'auto', width: Math.round(width * scale), height: Math.round(height * scale), margin: 24, overflow: 'hidden' }}>
           <svg ref={svgRef} role="img" aria-label={String(input.settings?.title ?? def.text.title)} style={{ width: '100%', height: '100%' }} />
         </div>
         {shown.length > 0 && (
-          <div className="stage-issues">
+          <div className="stage-issues ph-no-capture">
             <div className={`notice ${fatal ? 'err' : 'warn'}`} role="status">
               {shown[0].message}
               {shown.length > 1 ? ` (+${shown.length - 1} more in the Data section)` : ''}
