@@ -75,7 +75,18 @@ B13's treemap and G05's tree use d3-hierarchy.
 - Vite + React + TypeScript, a static single-page app. Routes: `/` (gallery), `/chart/:id` (editor) and `/embed/:id`.
 - `vercel.json` sends every address to the app, so links like `/chart/b01` work when hosted.
 - Vercel Web Analytics counts visits on the built site only (`src/main.tsx`). Its `beforeSend` keeps just the path, because share links carry the chart's data after the `#`. Exported code doesn't include it.
-- PostHog (`src/analytics.ts`) adds clicks, heatmaps and session replays. It's off until `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` is set (see `.env.example`), off in development and embeds, and loads only after the visitor answers the cookie banner (`src/ui/CookieBanner.tsx`). Declining gives cookieless anonymous counts without replays. **Anything that shows a person's own data or text needs the class `ph-no-capture`**, which keeps it out of clicks and replays; inputs are always masked, and addresses are cut at the `#`. Count an action with `track()`, sending only IDs and option names.
+- PostHog (`src/analytics.ts`) adds clicks, heatmaps and session replays. It's off until `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` is set (see `.env.example`), off in development and embeds, and loads only after the visitor answers the cookie banner (`src/ui/CookieBanner.tsx`). Declining gives cookieless anonymous counts without replays. **Anything that shows a person's own data or text needs the class `ph-no-capture`**, which keeps it out of clicks and replays; inputs are always masked, and addresses are cut at the `#`. Count an action with `track()`, sending only IDs and option names. Events:
+
+  | Event | When | Properties |
+  |---|---|---|
+  | `chart_opened` | a chart opens in the editor | `chart_id`, `chart_name`, `family` |
+  | `chart_customized` | a setting changes (once per setting per visit) | `chart_id`, `setting` |
+  | `theme_changed` | a palette is picked | `theme` (`custom` for people's own), `chart_id` |
+  | `data_added` | data is typed (once per chart per visit), pasted or uploaded | `chart_id`, `method` |
+  | `chart_exported` | an export is downloaded or copied | `chart_id`, `format`, `method`, export options |
+  | `export_failed` | an SVG or video export fails | `chart_id`, `format`, `error_type` |
+  | `chart_share_link_copied`, `shared_chart_opened`, `chart_settings_file_opened` | sharing | `chart_id` |
+
 
 ## Tests
 

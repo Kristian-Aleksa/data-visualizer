@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { paletteName, track } from '../analytics';
 import { CATALOG, FAMILY_LABEL, KIND_LABEL } from '../charts/catalog';
 import { CHARTS, getChart } from '../charts/registry';
 import { APP_NAME } from '../config';
@@ -46,7 +47,10 @@ const KINDS: Kind[] = ['bars', 'lines', 'part-to-whole', 'distribution', 'networ
 
 export default function Gallery() {
   const galleryTheme = useStore((s) => s.galleryTheme);
-  const setGalleryTheme = useStore((s) => s.setGalleryTheme);
+  const pickTheme = (themeId: string) => {
+    useStore.getState().setGalleryTheme(themeId);
+    track('theme_changed', { theme: paletteName(themeId) });
+  };
   const palettes = useStore((s) => s.palettes);
   const docs = useStore((s) => s.docs);
   const ui = useStore((s) => s.uiTheme);
@@ -86,7 +90,7 @@ export default function Gallery() {
         <div className="g-row" role="group" aria-label="Palette">
           <span className="label">Palette</span>
           {PRESET_ORDER.map((id) => (
-            <button key={id} className="chip" aria-pressed={galleryTheme === id} onClick={() => setGalleryTheme(id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+            <button key={id} className="chip" aria-pressed={galleryTheme === id} onClick={() => pickTheme(id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
               <span className="pal" style={{ padding: 0, border: 0, background: 'none', width: 34 }}>
                 <Swatch theme={PRESETS[id]} />
               </span>
@@ -94,7 +98,7 @@ export default function Gallery() {
             </button>
           ))}
           {palettes.map((p) => (
-            <button key={p.id} className="chip ph-no-capture" aria-pressed={galleryTheme === `custom:${p.id}`} onClick={() => setGalleryTheme(`custom:${p.id}`)}>
+            <button key={p.id} className="chip ph-no-capture" aria-pressed={galleryTheme === `custom:${p.id}`} onClick={() => pickTheme(`custom:${p.id}`)}>
               {p.name}
             </button>
           ))}

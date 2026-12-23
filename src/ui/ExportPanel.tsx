@@ -74,18 +74,20 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     try {
       say('Preparing SVG…');
       download(`${fileBase(model)}.svg`, await makeSvg(), 'image/svg+xml');
-      track('chart_svg_downloaded', { chart_id: model.def.id, frame: svgFrame, background: svgBg, text_mode: svgText });
+      track('chart_exported', { chart_id: model.def.id, format: 'svg', method: 'download', frame: svgFrame, background: svgBg, text_mode: svgText });
       say('SVG downloaded.');
     } catch (e) {
+      track('export_failed', { chart_id: model.def.id, format: 'svg', error_type: (e as Error).name });
       say(`Couldn’t make the SVG: ${(e as Error).message}`);
     }
   };
   const copySvg = async () => {
     try {
       const ok = await copyText(await makeSvg());
-      if (ok) track('chart_svg_copied', { chart_id: model.def.id, frame: svgFrame, background: svgBg, text_mode: svgText });
+      if (ok) track('chart_exported', { chart_id: model.def.id, format: 'svg', method: 'copy', frame: svgFrame, background: svgBg, text_mode: svgText });
       say(ok ? 'SVG copied. In Figma, paste with Ctrl+V (or Cmd+V).' : 'Your browser blocked the clipboard. Use Download instead.');
     } catch (e) {
+      track('export_failed', { chart_id: model.def.id, format: 'svg', error_type: (e as Error).name });
       say(`Couldn’t make the SVG: ${(e as Error).message}`);
     }
   };
@@ -128,7 +130,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     try {
       const res = await exportVideo(model.def, model.input, { scale, fps, duration: effDuration, hold, loops, background: bg || frameBg, format }, setPct, abort.current.signal);
       download(`${fileBase(model)}.${res.ext}`, res.blob, res.blob.type);
-      track('chart_video_exported', { chart_id: model.def.id, format: res.ext, scale, fps, duration: effDuration, hold, loops, size_mb: +(res.blob.size / 1e6).toFixed(1) });
+      track('chart_exported', { chart_id: model.def.id, format: res.ext, method: 'download', scale, fps, duration: effDuration, hold, loops, size_mb: +(res.blob.size / 1e6).toFixed(1) });
       const info = await probeVideo(res.blob).catch(() => null);
       setResult(
         info
@@ -137,7 +139,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
       );
     } catch (e) {
       if ((e as Error).name !== 'AbortError') {
-        track('chart_video_export_failed', { chart_id: model.def.id, format, scale, fps, error_type: (e as Error).name });
+        track('export_failed', { chart_id: model.def.id, format, scale, fps, error_type: (e as Error).name });
       }
       setResult((e as Error).name === 'AbortError' ? 'Export cancelled.' : `Video export failed: ${(e as Error).message}`);
     } finally {
@@ -195,10 +197,10 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
     json: '',
   };
 
-  const codeProps = () => ({ chart_id: model.def.id, code_type: codeTab, ...(codeTab === 'html' ? { html_mode: htmlMode } : {}), ...(codeTab === 'react' ? { language: reactLang } : {}), ...(codeTab === 'js' ? { language: jsLang } : {}) });
+  const codeProps = () => ({ chart_id: model.def.id, format: codeTab, ...(codeTab === 'html' ? { html_mode: htmlMode } : {}), ...(codeTab === 'react' ? { language: reactLang } : {}), ...(codeTab === 'js' ? { language: jsLang } : {}) });
   const copyCode = () =>
     copyText(code).then((ok) => {
-      if (ok) track('chart_code_copied', codeProps());
+      if (ok) track('chart_exported', { ...codeProps(), method: 'copy' });
       return ok;
     });
 
@@ -386,7 +388,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
               className="btn primary"
               onClick={() => {
                 download(codeFile[0], code, codeFile[1]);
-                track('chart_code_downloaded', codeProps());
+                track('chart_exported', { ...codeProps(), method: 'download' });
               }}
             >
               <IconDownload /> Download
@@ -399,7 +401,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
             <div style={{ padding: '0 14px 6px' }}>
               <button className="btn small wide" onClick={() =>
                 copyText(embedUrl(location.origin, model.def.id, state)).then((ok) => {
-                  if (ok) track('chart_embed_link_copied', { chart_id: model.def.id });
+                  if (ok) track('chart_exported', { chart_id: model.def.id, format: 'embed_link', method: 'copy' });
                   say(ok ? 'Embed link copied.' : 'Couldn’t copy the link.');
                 })
               }>

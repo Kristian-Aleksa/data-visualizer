@@ -124,3 +124,17 @@ export function track(event: string, properties?: Record<string, string | number
   if (!analyticsAvailable() || !useConsent.getState().consent) return;
   void load().then((posthog) => posthog.capture(event, properties), () => {});
 }
+
+const counted = new Set<string>();
+
+/** Like track, but counts the same event with the same properties once per visit (sliders fire constantly). */
+export function trackOnce(event: string, properties: Record<string, string | number | boolean>): void {
+  if (!useConsent.getState().consent) return;
+  const key = event + JSON.stringify(properties);
+  if (counted.has(key)) return;
+  counted.add(key);
+  track(event, properties);
+}
+
+/** A palette's ID if it's one of the presets; people's own palettes are all just "custom". */
+export const paletteName = (themeId: string): string => (themeId.startsWith('custom:') ? 'custom' : themeId);
