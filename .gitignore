@@ -19,6 +19,7 @@ playwright/.cache/
 # Environment, editor and OS files
 .env
 .env.*
+!.env.example
 .vercel
 .DS_Store
 *.log
