@@ -10,12 +10,12 @@ export type Row = Record<string, Cell>;
 export type ChartData = Record<string, Row[]>;
 export type Settings = Record<string, Primitive>;
 
-export type Family = 'basics' | 'glance' | 'editorial' | 'maps' | 'networks' | 'extras';
+export type Family = 'essentials' | 'headline' | 'story' | 'maps' | 'networks' | 'extras';
 export type Kind =
   | 'bars' | 'lines' | 'part-to-whole' | 'distribution' | 'network' | 'flow' | 'map'
   | 'calendar' | 'heatmap' | 'ranking' | 'comparison' | 'hierarchy' | 'scatter' | 'time';
 
-export type PresetId = 'mono' | 'porcelain' | 'palm' | 'wire';
+export type PresetId = 'graphite' | 'lagoon' | 'orchard' | 'voltage';
 export type PaletteNeed = 'categorical' | 'sequential' | 'highlight';
 export type Interaction = 'tooltip' | 'hover-highlight' | 'drag' | 'zoom-pan' | 'click-filter';
 

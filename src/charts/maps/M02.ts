@@ -1,50 +1,29 @@
-// M02 World Choropleth — countries (Natural Earth outlines) shaded in five steps with a stepped
-// legend underneath; the map box stops at 58° S; the five biggest markets carry their numbers,
-// nudged apart in crowded Europe.
-
-import { mapChart } from './choropleth';
+import { atlas } from './atlas';
 import { WORLD_REGIONS, WORLD_SCALE } from './geo-world';
 import { WORLD_NAMES } from './names';
 
-export default mapChart({
+export default atlas({
   id: 'M02',
-  name: 'World Choropleth',
-  description: 'Countries shaded in five steps, the biggest markets labelled; switch to bubbles to size values instead.',
-  regionWord: 'Country',
-  raw: WORLD_REGIONS,
+  name: 'World Atlas',
+  description: 'Countries in five shades, or as bubbles on a plain map, with the top ones named.',
+  region: 'Country',
+  regionHelp: 'A name or an ISO code: Norway, NO or NOR.',
+  outlines: WORLD_REGIONS,
   scale: WORLD_SCALE,
   names: WORLD_NAMES,
-  card: { width: 1400, chartHeight: 400 },
-  size: { w: 1344, h: 400 },
-  text: {
-    title: 'Where the users are',
-    subtitle: 'real outlines · shade = monthly active accounts · gray = markets we haven\'t opened',
-    source: 'CHOROPLETH · MONO-MAP · GLOBAL OPS',
-  },
+  card: { width: 1100, chartHeight: 480 },
+  size: { w: 1040, h: 480 },
+  text: { title: 'Postcards on the office wall', subtitle: 'Everything our readers have mailed us since the first issue', source: 'Sample data' },
   rows: [
-    ['United States', 95], ['India', 62, 0, 4], ['United Kingdom', 48, -26, -12], ['Germany', 41, 26, 14], ['Brazil', 39], ['Canada', 34],
-    ['France', 30], ['Australia', 28], ['China', 26], ['Japan', 26], ['Korea', 21], ['Spain', 19], ['Italy', 17], ['Singapore', 16],
-    ['Indonesia', 15], ['Mexico', 14], ['Netherlands', 13], ['Poland', 13], ['Sweden', 12], ['Ireland', 12], ['Philippines', 11],
-    ['Turkey', 10], ['Vietnam', 9], ['South Africa', 9], ['Denmark', 9], ['Norway', 8], ['Thailand', 8], ['Malaysia', 8],
-    ['United Arab Emirates', 8], ['Argentina', 7], ['Finland', 7], ['Nigeria', 7], ['Chile', 6], ['Colombia', 6],
-    ['Saudi Arabia', 6], ['Ukraine', 6], ['New Zealand', 6], ['Egypt', 5], ['Pakistan', 5], ['Russia', 5], ['Portugal', 5],
-    ['Greece', 4], ['Kenya', 4], ['Peru', 4], ['Morocco', 3], ['Iceland', 2], ['Iran', 2], ['Kazakhstan', 2], ['Ethiopia', 2],
-    ['Ghana', 2], ['Ecuador', 2], ['Algeria', 2], ['Mongolia', 1], ['Libya', 1],
+    ['Portugal', 164, -44, 6], ['Argentina', 142, 56, 14], ['Japan', 133, 34, 10], ['Norway', 127, -30, -14], ['Mexico', 109, -52, 14], ['Kenya', 96], ['Canada', 91], ['New Zealand', 87], ['Turkey', 81], ['Indonesia', 76], ['Peru', 72], ['Iceland', 69], ['Ireland', 66],
+    ['India', 63], ['Croatia', 58], ['South Africa', 55], ['Vietnam', 52], ['Morocco', 49], ['Italy', 47], ['Greece', 45], ['Finland', 41], ['Chile', 38], ['Poland', 36], ['Australia', 34], ['Mongolia', 31], ['Spain', 29], ['Brazil', 28], ['France', 26], ['Tanzania', 24],
+    ['Germany', 23], ['United Kingdom', 21], ['Thailand', 19], ['Colombia', 18], ['United States', 17], ['Egypt', 15], ['Kazakhstan', 13], ['Ghana', 12], ['Philippines', 11], ['Sweden', 9], ['Korea', 8], ['Namibia', 7], ['China', 6], ['Ethiopia', 5], ['Madagascar', 4], ['Cuba', 3], ['Nepal', 22], ['Ecuador', 27], ['Denmark', 14], ['Romania', 16], ['Bolivia', 20],
   ],
-  d: {
-    top: 4,
-    bottom: 36,
-    border: 0.7,
-    hoverBorder: 1.1,
-    hoverBoost: true,
-    legendBottom: 17,
-    labelTop: 5,
-    labelSize: 8.5,
-    labelHalo: 3,
-    labelStyle: 'dark',
-    bubbleMax: 18,
-    tipWording: '{v} MAU',
-    noData: 'not opened yet',
-    bounds: [-170, 76, 190, -58],
-  },
+  steps: [15, 35, 65, 100],
+  border: 0.8,
+  labels: { count: 5, size: 11, text: '{name} {v}' },
+  bubble: 22,
+  tooltip: '{v} postcards',
+  nothing: 'Still waiting for the first one',
+  edges: [-168, 78, 190, -56],
 });

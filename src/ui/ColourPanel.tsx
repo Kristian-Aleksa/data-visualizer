@@ -10,7 +10,7 @@ import { ColorInput } from './controls';
 import { IconPlus, IconTrash } from './icons';
 
 export function Swatch({ theme }: { theme: Theme }) {
-  const cols = [theme.bg, theme.text, ...theme.cat4.slice(0, 3), theme.hero];
+  const cols = [theme.light.card, theme.light.ink, ...theme.light.series.slice(0, 3), theme.light.accent];
   return (
     <span className="sw" aria-hidden="true">
       {cols.map((c, i) => (
@@ -21,8 +21,8 @@ export function Swatch({ theme }: { theme: Theme }) {
 }
 
 function ContrastWarnings({ theme, dark }: { theme: Theme; dark: boolean }) {
-  const checks: [string, number][] = [['Text on the background', contrast(theme.text, theme.bg)]];
-  if (dark) checks.push(['Text on the dark card', contrast(theme.dark.text, theme.dark.cardBg)]);
+  const checks: [string, number][] = [['Text on the background', contrast(theme.light.ink, theme.light.card)]];
+  if (dark) checks.push(['Text on the dark card', contrast(theme.dark.ink, theme.dark.card)]);
   const low = checks.filter(([, r]) => r < 4.5);
   if (!low.length) return null;
   return (
@@ -97,13 +97,13 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
             <div className="field-head">
               <label htmlFor="pal-bg">Background (paper)</label>
             </div>
-            <ColorInput id="pal-bg" value={current.bg} fallback="#F0EFEB" onChange={(v) => isColor(v) && update({ bg: v })} />
+            <ColorInput id="pal-bg" value={current.bg} fallback="#FAFBFD" onChange={(v) => isColor(v) && update({ bg: v })} />
           </div>
           <div className="field">
             <div className="field-head">
               <label htmlFor="pal-ink">Text (ink)</label>
             </div>
-            <ColorInput id="pal-ink" value={current.ink} fallback="#1C1C1A" onChange={(v) => isColor(v) && update({ ink: v })} />
+            <ColorInput id="pal-ink" value={current.ink} fallback="#12151E" onChange={(v) => isColor(v) && update({ ink: v })} />
           </div>
           <div className="field">
             <div className="field-head">
@@ -163,12 +163,12 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
           )}
           <div className="switch-row">
             <label htmlFor="pal-boost">Thicken hairlines (recommended for colour)</label>
-            <input id="pal-boost" type="checkbox" role="switch" className="switch" checked={current.inkBoost} onChange={(e) => update({ inkBoost: e.target.checked })} />
+            <input id="pal-boost" type="checkbox" role="switch" className="switch" checked={current.boldLines} onChange={(e) => update({ boldLines: e.target.checked })} />
           </div>
           {needs.has('highlight') && (
             <div className="switch-row">
-              <label htmlFor="pal-hero">Highlight one element (like Wire)</label>
-              <input id="pal-hero" type="checkbox" role="switch" className="switch" checked={current.heroMode} onChange={(e) => update({ heroMode: e.target.checked })} />
+              <label htmlFor="pal-hero">Highlight one element (like Voltage)</label>
+              <input id="pal-hero" type="checkbox" role="switch" className="switch" checked={current.spotlight} onChange={(e) => update({ spotlight: e.target.checked })} />
             </div>
           )}
           <div style={{ padding: '6px 14px' }}>
@@ -176,7 +176,7 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
               className="btn small"
               onClick={() => {
                 deletePalette(current.id);
-                onPick('mono');
+                onPick('graphite');
               }}
             >
               <IconTrash /> Delete this palette

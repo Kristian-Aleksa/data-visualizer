@@ -17,8 +17,9 @@ const chartFonts = document.createElement('style');
 chartFonts.textContent = appFontFaceCss();
 document.head.appendChild(chartFonts);
 
-// Visit counts on the hosted site (Vercel Web Analytics; off in development). Share links carry the
+// Visit counts, only on a hosted site (Vercel Web Analytics; never on your own computer). Share links carry the
 // whole chart, data included, after the #, so only the page's path is sent: never the # or ? part.
+const hosted = import.meta.env.PROD && !/^(localhost|127\.|\[::1\]|.*\.local$)/.test(location.hostname);
 const pathOnly = (e: BeforeSendEvent): BeforeSendEvent => ({ ...e, url: e.url.split(/[?#]/)[0] });
 
 startAnalytics();
@@ -28,6 +29,6 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
-    {import.meta.env.PROD && <Analytics beforeSend={pathOnly} />}
+    {hosted && <Analytics beforeSend={pathOnly} />}
   </StrictMode>,
 );

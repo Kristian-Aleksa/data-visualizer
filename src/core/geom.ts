@@ -1,40 +1,39 @@
-// Geometry helpers: polar/sector/blob helpers, plus path flattening so the
-// animation code can compute path lengths (for 'draw') and bounding boxes (for 'pop')
-// without a browser.
+// Geometry helpers: angles and rings, plus path flattening so the animation code can compute path
+// lengths (for 'draw') and bounding boxes (for 'pop') without a browser.
 
-import { rndAbs } from './rnd';
+import { noise } from './rnd';
 import { measure, ASC, DESC } from './text/metrics';
 import type { Box, VNode } from './vnode';
 
 export const D2R = Math.PI / 180;
 
-export const pol = (cx: number, cy: number, r: number, deg: number): [number, number] => [
-  cx + r * Math.cos(deg * D2R),
-  cy + r * Math.sin(deg * D2R),
-];
-
-/** Annular sector path between radii r0..r1 and angles a0..a1 (degrees). */
-export function sect(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): string {
-  const big = a1 - a0 > 180 ? 1 : 0;
-  const [xa, ya] = pol(cx, cy, r1, a0), [xb, yb] = pol(cx, cy, r1, a1);
-  const [xc, yc] = pol(cx, cy, r0, a1), [xd, yd] = pol(cx, cy, r0, a0);
-  return `M${xa} ${ya} A${r1} ${r1} 0 ${big} 1 ${xb} ${yb} L${xc} ${yc} A${r0} ${r0} 0 ${big} 0 ${xd} ${yd} Z`;
+/** A point on a circle. Angles are clock-style: 0° = twelve o'clock, growing clockwise. */
+export function onDial(cx: number, cy: number, radius: number, clock: number): { x: number; y: number } {
+  const a = clock * D2R;
+  return { x: cx + Math.sin(a) * radius, y: cy - Math.cos(a) * radius };
 }
 
-/** Hand-drawn wobbly circle used by the editorial charts (seeded, so it never changes). */
-export function blob(x: number, y: number, r: number, seed: number): string {
-  const n = Math.max(14, Math.round(r * 1.6)), pts: [number, number][] = [];
-  for (let t = 0; t < n; t++) {
-    const a = (t / n) * Math.PI * 2;
-    const w = 1 + 0.055 * Math.sin(a * 2 + seed * 7) + 0.04 * Math.sin(a * 3 + seed * 13) + (rndAbs(seed + t, 3) - 0.5) * 0.03;
-    pts.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w]);
-  }
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let t = 0; t < n; t++) {
-    const p = pts[t], q = pts[(t + 1) % n];
-    d += ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)}`;
-  }
-  return d + ' Z';
+/** A slice of a ring between two clock angles, as a closed path (inner = 0 gives a pie slice). */
+export function ringSlice(cx: number, cy: number, inner: number, outer: number, from: number, to: number): string {
+  const span = Math.min(359.99, Math.max(0, to - from));
+  const end = from + span, wide = span > 180 ? 1 : 0;
+  const p = onDial(cx, cy, outer, from), q = onDial(cx, cy, outer, end);
+  const rim = `M${p.x} ${p.y}A${outer} ${outer} 0 ${wide} 1 ${q.x} ${q.y}`;
+  if (inner <= 0) return `${rim}L${cx} ${cy}Z`;
+  const u = onDial(cx, cy, inner, end), v = onDial(cx, cy, inner, from);
+  return `${rim}L${u.x} ${u.y}A${inner} ${inner} 0 ${wide} 0 ${v.x} ${v.y}Z`;
+}
+
+/** A pebble: a circle whose radius drifts a few percent, closed with smooth curves. */
+export function pebble(cx: number, cy: number, radius: number, seed: number, rough = 0.07): string {
+  const knots = 9;
+  const at = Array.from({ length: knots }, (_, k) => onDial(cx, cy, radius * (1 + rough * (noise(k + seed * 31, 5) * 2 - 1)), (k / knots) * 360 + noise(seed, 6) * 40));
+  const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => `${((a.x + b.x) / 2).toFixed(2)} ${((a.y + b.y) / 2).toFixed(2)}`;
+  let d = `M${mid(at[knots - 1], at[0])}`;
+  at.forEach((p, k) => {
+    d += `Q${p.x.toFixed(2)} ${p.y.toFixed(2)} ${mid(p, at[(k + 1) % knots])}`;
+  });
+  return `${d}Z`;
 }
 
 // ── path flattening ─────────────────────────────────────────────────────────

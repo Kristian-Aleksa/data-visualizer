@@ -1,263 +1,126 @@
-// N01 Force Graph, dense — a galaxy of services that settles itself into domain clusters with
-// seeded d3-force physics (recorded tick by tick), adjacency hover, drag that "fights back", zoom
-// and pan.
-
-import { pick } from '../../core/theme';
-import { d3Isc } from '../shared/notices';
 import { defineChart } from '../../core/define';
-import { rndSigned as rnd } from '../../core/rnd';
-import type { ChartData, Issue, Row, Settings } from '../../core/types';
-import { el, keyed, tip, txt } from '../../core/vnode';
-import { attachLiveDrag, buildGraph, d3Engine, edgePath, fitTransform, hasPositions, positionsAt, readFit, simulate, withPositions, type GLink, type GNode, type GraphModel, type SimParams } from '../shared/forcegraph';
+import { noise } from '../../core/rnd';
+import type { ChartData, Field, Row, Settings } from '../../core/types';
+import { attachLiveDrag, buildGraph, d3Engine, edgePath, fitTransform, hasPositions, positionsAt, readFit, simulate, withPositions, type GLink, type GNode, type SimParams } from '../shared/forcegraph';
+import { D3_FORCE } from '../shared/notices';
+import { clip, col, el, flag, hue, label, live, num, progress, shade, words } from '../shared/kit';
 
-const DOMAINS: [string, number][] = [
-  ['auth', 26], ['billing', 24], ['content', 28], ['search', 20],
-  ['notify', 22], ['media', 20], ['analytics', 18], ['edge', 14],
-];
-
-/** The demo network: eight domains, each a hub with its services, a few side links and cross links. */
-function demoData(): ChartData {
-  const nodes: Row[] = [];
-  const links: Row[] = [];
-  const meta: { name: string; hub: boolean; dom: number }[] = [];
-  DOMAINS.forEach(([dom, count], di) => {
-    nodes.push({ id: dom, group: dom, value: 60 + Math.round(rnd(di + 1, 3) * 50), type: 'hub', x: null, y: null });
-    meta.push({ name: dom, hub: true, dom: di });
-    for (let i = 0; i < count; i++) {
-      const v = i < 3 ? 14 + rnd(di + 2, i + 4) * 18 : 2 + rnd(di + 5, i + 9) * 9;
-      const name = `${dom}-${String(i + 1).padStart(2, '0')}`;
-      nodes.push({ id: name, group: dom, value: Math.round(v), type: 'service', x: null, y: null });
-      meta.push({ name, hub: false, dom: di });
-      links.push({ source: name, target: dom, weight: null });
-      if (i > 1 && rnd(di + 3, i + 11) < 0.22) {
-        const j = 1 + Math.floor(rnd(di + 4, i + 13) * i);
-        // link to an earlier sibling (picks outside the range are skipped)
-        if (j >= 1 && j <= i) links.push({ source: name, target: `${dom}-${String(j).padStart(2, '0')}`, weight: null });
-      }
+const SETTLE = 3.2;
+const first = ['Ada', 'Ben', 'Cleo', 'Dev', 'Esme', 'Femi', 'Gus', 'Hana', 'Ivo', 'Jun', 'Kit', 'Lena', 'Milo', 'Nia', 'Otis', 'Pia', 'Quin', 'Rosa', 'Sol', 'Tess', 'Uma', 'Vik', 'Wren', 'Yara', 'Zeb'];
+const clubs: [string, number][] = [['Choir', 27], ['Rowing', 21], ['Pottery', 24], ['Chess', 15], ['Cycling', 26], ['Theatre', 19], ['Beekeeping', 13], ['Radio', 22]];
+/** Eight clubs and their members; some people are friends inside a club, a few across clubs. */
+function town(): ChartData {
+  const nodes: Row[] = [], links: Row[] = [], people: { id: string; c: number }[] = [];
+  clubs.forEach(([club, size], c) => {
+    nodes.push({ id: club, group: club, value: size * 3, type: 'hub', x: null, y: null });
+    for (let i = 0; i < size; i++) {
+      const n = people.length, id = `${first[n % first.length]} ${'BCDFGHKLMNPRSTVW'[Math.floor(n / first.length) + c]}.`, value = Math.round(2 + noise(n, 230) ** 2.4 * 34);
+      nodes.push({ id, group: club, value, type: 'member', x: null, y: null });
+      links.push({ source: club, target: id, weight: null });
+      if (i > 2 && noise(n, 231) > 0.72) links.push({ source: id, target: people[n - 1 - Math.floor(noise(n, 232) * 3)].id, weight: null });
+      people.push({ id, c });
     }
   });
-  for (let a = 0; a < DOMAINS.length; a++) {
-    for (let b = a + 1; b < DOMAINS.length; b++) {
-      if (rnd(a + 7, b + 9) < 0.42) links.push({ source: DOMAINS[a][0], target: DOMAINS[b][0], weight: Math.round(rnd(a + 2, b + 3) * 1000) / 1000 });
-    }
+  for (let k = 0; k < 40; k++) {
+    const a = people[Math.floor(noise(k, 233) * people.length)], b = people[Math.floor(noise(k, 234) * people.length)];
+    if (a.c !== b.c) links.push({ source: a.id, target: b.id, weight: null });
   }
-  for (let k = 0; k < 26; k++) {
-    const a = meta[1 + Math.floor(rnd(k + 1, 17) * (meta.length - 1))];
-    const b = meta[1 + Math.floor(rnd(k + 3, 23) * (meta.length - 1))];
-    if (a && b && a.name !== b.name && a.dom !== b.dom && !a.hub && !b.hub) links.push({ source: a.name, target: b.name, weight: null });
-  }
+  for (const [a, b, weight] of [['Choir', 'Theatre', 9], ['Theatre', 'Radio', 7], ['Rowing', 'Cycling', 8], ['Pottery', 'Beekeeping', 4], ['Chess', 'Radio', 5], ['Choir', 'Pottery', 3], ['Cycling', 'Beekeeping', 2], ['Chess', 'Cycling', 3], ['Rowing', 'Choir', 4]] as const) links.push({ source: a, target: b, weight });
   return { nodes, links };
 }
-
-const SETTLE = 3.5; // seconds for the recorded settling at default speed
-
-function params(s: Settings): SimParams {
-  return {
-    repulsion: Number(s.repulsion),
-    linkMin: Number(s.linkMin),
-    linkMax: Math.max(Number(s.linkMin), Number(s.linkMax)),
-    longLink: Number(s.longLink),
-    gravity: Number(s.gravity),
-    friction: Number(s.friction),
-    ticks: Number(s.ticks),
-    seed: Number(s.seed),
-  };
-}
-
-const diameter = (n: GNode, s: Settings) =>
-  n.hub ? Number(s.hubSize) + Math.sqrt(n.value) * Number(s.hubScale) : Number(s.serviceSize) + Math.sqrt(n.value) * Number(s.serviceScale);
-const curveOf = (l: GLink, s: Settings) => (l.kind === 'backbone' ? Number(s.backboneCurve) : l.kind === 'cross' ? Number(s.crossCurve) : 0);
-
-function linkWidth(l: GLink, m: GraphModel, s: Settings): number {
-  if (l.kind === 'spoke') {
-    const leaf = m.nodes[l.s].hub ? m.nodes[l.t] : m.nodes[l.s];
-    return Number(s.spokeWidth) + (l.weight ?? leaf.value) * Number(s.spokeScale);
-  }
-  if (l.kind === 'backbone') return Math.max(0.3, Number(s.backboneWidth) + (l.weight ?? 0.5) * Number(s.backboneScale));
-  return Number(s.thinWidth);
-}
-
-const DEMO = demoData();
+const params = (s: Settings, w: number, h: number): SimParams => ({ repulsion: Number(s.repulsion), linkMin: Number(s.linkMin), linkMax: Math.max(Number(s.linkMin), Number(s.linkMax)), longLink: Number(s.longLink), gravity: Number(s.gravity), friction: Number(s.friction), ticks: Number(s.ticks), seed: Number(s.seed), startBox: [w, h] });
+const size = (s: Settings, n: GNode) => Math.max(0.5, n.hub ? Number(s.hubSize) + Math.sqrt(n.value) * Number(s.hubScale) : Number(s.serviceSize) + Math.sqrt(n.value) * Number(s.serviceScale)) / 2;
+const bow = (s: Settings, l: GLink) => (l.kind === 'backbone' ? Number(s.backboneCurve) : l.kind === 'cross' ? Number(s.crossCurve) : 0);
+const clear: Field = { key: 'clearPositions', label: 'Clear dragged positions', group: 'options', section: 'Physics', type: 'action', enabled: (d) => hasPositions(d), run: (d) => ({ data: { ...d, nodes: (d.nodes ?? []).map((r) => ({ ...r, x: null, y: null })) } }) };
 
 export default defineChart({
   id: 'N01',
-  name: 'Force Graph, dense',
+  name: 'Constellations',
   family: 'networks',
   kinds: ['network'],
-  description: 'A dense service network that settles itself into domain clusters; drag, zoom and hover to explore.',
-  card: { width: 1100, chartHeight: 620, dark: true, style: 'large' },
-  size: { w: 1032, h: 620, responsive: true },
-  dataSchema: {
-    tables: [
-      {
-        key: 'nodes',
-        label: 'Nodes',
-        minRows: 2,
-        maxRows: 600,
-        columns: [
-          { key: 'id', label: 'ID', type: 'text', role: 'id', help: 'Unique name; links refer to it.' },
-          { key: 'group', label: 'Group', type: 'text', role: 'group', required: false, help: 'Nodes in the same group share a colour.' },
-          { key: 'value', label: 'Value', type: 'number', role: 'size', min: 0, help: 'Sets the node size.' },
-          { key: 'type', label: 'Type', type: 'text', required: false, help: '“hub” for a group’s centre, anything else for a regular node.' },
-          { key: 'x', label: 'X', type: 'number', role: 'x', required: false, help: 'Saved position in px from the centre (set by dragging). Leave empty for automatic.' },
-          { key: 'y', label: 'Y', type: 'number', role: 'y', required: false },
-        ],
-      },
-      {
-        key: 'links',
-        label: 'Links',
-        minRows: 0,
-        maxRows: 2400,
-        columns: [
-          { key: 'source', label: 'From (ID)', type: 'text', role: 'source' },
-          { key: 'target', label: 'To (ID)', type: 'text', role: 'target' },
-          { key: 'weight', label: 'Weight', type: 'number', role: 'weight', required: false, help: 'Optional; makes the line thicker.' },
-        ],
-      },
-    ],
-  },
-  defaultData: DEMO,
-  text: {
-    title: 'A galaxy of one hundred eighty services',
-    subtitle: '8 domains self-organize · node = call volume · drag anything, the galaxy fights back · click empty space to replay',
-    source: 'FORCE GRAPH · DENSE · SOURCE · SERVICE MESH',
-  },
-  defaults: { padding: 34 },
+  description: 'Hundreds of dots gather around their hubs; drag a dot and the whole sky answers. Zoom and pan.',
+  card: { width: 1060, chartHeight: 620, dark: true },
+  size: { w: 1000, h: 620, responsive: true },
+  dataSchema: { tables: [
+    { key: 'nodes', label: 'Nodes', minRows: 2, maxRows: 600, columns: [col('id', 'ID', 't', 'id'), col('group', 'Group', 't', 'group', { required: false }), col('value', 'Value', 'n', 'size', { min: 0 }), col('type', 'Type', 't', undefined, { required: false, help: '“hub” marks a group’s centre.' }), col('x', 'X', 'n', 'x', { required: false, help: 'Filled in when you drag.' }), col('y', 'Y', 'n', 'y', { required: false })] },
+    { key: 'links', label: 'Links', minRows: 0, maxRows: 2400, columns: [col('source', 'From (ID)', 't', 'source'), col('target', 'To (ID)', 't', 'target'), col('weight', 'Weight', 'n', 'weight', { required: false })] },
+  ] },
+  defaultData: town(),
+  text: { title: 'The town, seen through its clubs', subtitle: 'One dot per member, bigger for those who turn up more. Drag a dot, scroll to zoom.', source: 'Sample data' },
   fields: [
-    { key: 'repulsion', label: 'Repulsion', group: 'options', section: 'Layout', type: 'number', min: 5, max: 400, step: 1, default: 46, help: 'How hard nodes push each other apart.' },
-    { key: 'linkMin', label: 'Shortest link', group: 'options', section: 'Layout', type: 'number', min: 1, max: 120, step: 1, unit: 'px', default: 10, help: 'Busier nodes sit closer to their hub.' },
-    { key: 'linkMax', label: 'Longest link', group: 'options', section: 'Layout', type: 'number', min: 2, max: 200, step: 1, unit: 'px', default: 42 },
-    { key: 'longLink', label: 'Hub-to-hub distance', group: 'options', section: 'Layout', type: 'number', min: 10, max: 400, step: 1, unit: 'px', default: 42 },
-    { key: 'gravity', label: 'Gravity', group: 'options', section: 'Layout', type: 'number', min: 0, max: 1, step: 0.01, default: 0.16, help: 'Pull towards the centre.' },
-    { key: 'friction', label: 'Friction', group: 'options', section: 'Layout', type: 'number', min: 0.02, max: 0.95, step: 0.01, default: 0.22, help: 'Lower settles more slowly and smoothly.' },
-    { key: 'ticks', label: 'Physics steps', group: 'options', section: 'Layout', type: 'number', min: 60, max: 1000, step: 10, default: 300 },
-    { key: 'seed', label: 'Layout variation', group: 'options', section: 'Layout', type: 'number', min: 1, max: 999, step: 1, default: 1, help: 'Try other numbers for a different arrangement.' },
-    { key: 'autoFit', label: 'Shrink to fit the artboard', group: 'options', section: 'Layout', type: 'boolean', default: true },
-    {
-      key: 'clearPositions', label: 'Clear dragged positions', group: 'options', section: 'Layout', type: 'action',
-      help: 'Dragging saves every node’s position. This lets the physics arrange them again.',
-      enabled: (d) => hasPositions(d),
-      run: (d) => ({ data: { ...d, nodes: (d.nodes ?? []).map((r) => ({ ...r, x: null, y: null })) } }),
-    },
-    { key: 'hubSize', label: 'Hub base size', group: 'options', section: 'Nodes', type: 'number', min: 2, max: 80, step: 0.5, unit: 'px', default: 16 },
-    { key: 'hubScale', label: 'Hub growth per value', group: 'options', section: 'Nodes', type: 'number', min: 0, max: 6, step: 0.05, default: 1.6, help: 'Diameter = base + √value × this.' },
-    { key: 'serviceSize', label: 'Node base size', group: 'options', section: 'Nodes', type: 'number', min: 0.5, max: 40, step: 0.1, unit: 'px', default: 2.5 },
-    { key: 'serviceScale', label: 'Node growth per value', group: 'options', section: 'Nodes', type: 'number', min: 0, max: 6, step: 0.05, default: 1.5 },
-    { key: 'hubBorder', label: 'Hub outline', group: 'options', section: 'Nodes', type: 'number', min: 0, max: 8, step: 0.5, unit: 'px', default: 2 },
-    { key: 'hubLabels', label: 'Hub names', group: 'options', section: 'Nodes', type: 'boolean', default: true },
-    { key: 'hubLabelSize', label: 'Hub name size', group: 'options', section: 'Nodes', type: 'number', min: 4, max: 30, step: 0.5, unit: 'px', default: 9.5 },
-    { key: 'spokeWidth', label: 'Spoke width', group: 'options', section: 'Links', type: 'number', min: 0.1, max: 6, step: 0.05, unit: 'px', default: 0.5 },
-    { key: 'spokeScale', label: 'Spoke growth per value', group: 'options', section: 'Links', type: 'number', min: 0, max: 0.4, step: 0.005, default: 0.05 },
-    { key: 'backboneWidth', label: 'Hub-to-hub width', group: 'options', section: 'Links', type: 'number', min: 0.1, max: 10, step: 0.1, unit: 'px', default: 1.6 },
-    { key: 'backboneScale', label: 'Hub-to-hub growth per weight', group: 'options', section: 'Links', type: 'number', min: 0, max: 8, step: 0.1, default: 2.2 },
-    { key: 'thinWidth', label: 'Other link width', group: 'options', section: 'Links', type: 'number', min: 0.1, max: 6, step: 0.05, unit: 'px', default: 0.5 },
-    { key: 'spokeOpacity', label: 'Spoke opacity', group: 'options', section: 'Links', type: 'number', min: 0, max: 1, step: 0.01, default: 0.5 },
-    { key: 'intraOpacity', label: 'Within-group opacity', group: 'options', section: 'Links', type: 'number', min: 0, max: 1, step: 0.01, default: 0.4 },
-    { key: 'backboneOpacity', label: 'Hub-to-hub opacity', group: 'options', section: 'Links', type: 'number', min: 0, max: 1, step: 0.01, default: 0.65 },
-    { key: 'crossOpacity', label: 'Across-group opacity', group: 'options', section: 'Links', type: 'number', min: 0, max: 1, step: 0.01, default: 0.38 },
-    { key: 'backboneCurve', label: 'Hub-to-hub curve', group: 'options', section: 'Links', type: 'number', min: -0.6, max: 0.6, step: 0.01, default: 0.08 },
-    { key: 'crossCurve', label: 'Across-group curve', group: 'options', section: 'Links', type: 'number', min: -0.6, max: 0.6, step: 0.01, default: 0.15 },
-    { key: 'tipSuffix', label: 'Tooltip unit', group: 'options', section: 'Units', type: 'text', default: 'k calls/day', help: 'Shown after each node’s value.' },
+    num('repulsion', 'Repulsion', 5, 400, 1, 34, { section: 'Physics' }),
+    num('linkMin', 'Shortest link', 1, 120, 1, 26, { section: 'Physics', unit: 'px' }),
+    num('linkMax', 'Longest link', 2, 200, 1, 58, { section: 'Physics', unit: 'px' }),
+    num('longLink', 'Hub-to-hub distance', 10, 400, 1, 150, { section: 'Physics', unit: 'px' }),
+    num('gravity', 'Gravity', 0, 1, 0.01, 0.07, { section: 'Physics' }),
+    num('friction', 'Friction', 0.02, 0.95, 0.01, 0.6, { section: 'Physics' }),
+    num('ticks', 'Physics steps', 60, 1000, 10, 320, { section: 'Physics' }),
+    num('seed', 'Layout variation', 1, 999, 1, 12, { section: 'Physics' }),
+    flag('autoFit', 'Shrink to fit the artboard', true, { section: 'Physics' }),
+    clear,
+    num('hubSize', 'Hub base size', 2, 80, 0.5, 13, { section: 'Dots', unit: 'px' }),
+    num('hubScale', 'Hub growth per value', 0, 6, 0.1, 1.5, { section: 'Dots' }),
+    num('serviceSize', 'Dot base size', 0.5, 40, 0.5, 3.5, { section: 'Dots', unit: 'px' }),
+    num('serviceScale', 'Dot growth per value', 0, 6, 0.1, 1.7, { section: 'Dots' }),
+    num('hubBorder', 'Hub ring width', 0, 8, 0.5, 3, { section: 'Dots', unit: 'px' }),
+    flag('hubLabels', 'Hub names', true, { section: 'Names' }),
+    num('hubLabelSize', 'Hub name size', 4, 30, 0.5, 14, { section: 'Names', unit: 'px' }),
+    num('spokeWidth', 'Spoke width', 0.1, 6, 0.1, 0.8, { section: 'Links', unit: 'px' }),
+    num('spokeScale', 'Spoke growth per value', 0, 0.4, 0.01, 0.02, { section: 'Links' }),
+    num('backboneWidth', 'Hub-to-hub width', 0.1, 10, 0.1, 1.2, { section: 'Links', unit: 'px' }),
+    num('backboneScale', 'Hub-to-hub growth per weight', 0, 8, 0.05, 0.45, { section: 'Links' }),
+    num('thinWidth', 'Other link width', 0.1, 6, 0.1, 0.7, { section: 'Links', unit: 'px' }),
+    num('spokeOpacity', 'Spoke opacity', 0, 1, 0.05, 0.4, { section: 'Links' }),
+    num('intraOpacity', 'Within-group opacity', 0, 1, 0.05, 0.4, { section: 'Links' }),
+    num('backboneOpacity', 'Hub-to-hub opacity', 0, 1, 0.05, 0.5, { section: 'Links' }),
+    num('crossOpacity', 'Across-group opacity', 0, 1, 0.05, 0.22, { section: 'Links' }),
+    num('backboneCurve', 'Hub-to-hub curve', -0.6, 0.6, 0.02, 0.14, { section: 'Links' }),
+    num('crossCurve', 'Across-group curve', -0.6, 0.6, 0.02, -0.2, { section: 'Links' }),
+    words('tipSuffix', 'Tooltip unit', 'evenings a year', { section: 'Wording' }),
   ],
-  notices: [d3Isc('d3-force, d3-quadtree, d3-dispatch and d3-timer')],
-  supports: { tooltip: true, hover: true, drag: true, zoom: true },
+  supports: { drag: true, zoom: true },
   paletteNeeds: ['sequential'],
   interactions: ['tooltip', 'hover-highlight', 'drag', 'zoom-pan'],
   animation: 'self',
   naturalDuration: () => SETTLE,
-  frame: (t) => ({ bg: t.dark.cardBg, title: t.dark.dk8[0], sub: t.dark.sub, src: t.dark.srcRow }),
-  validate(data) {
-    const { issues } = buildGraph(data);
-    return issues.slice(0, 20) as Issue[];
-  },
+  notices: [D3_FORCE],
+  validate: (d) => buildGraph(d).issues.slice(0, 20),
   draw(ctx) {
-    const { theme: T, s } = ctx;
-    const { model } = buildGraph(ctx.data);
-    const p = params(s);
-    const res = simulate(model, p);
-    const final = res.frames[res.frames.length - 1];
-    const radii = model.nodes.map((n) => diameter(n, s) / 2);
-    // saved positions are px from the centre: draw them as they are (no re-fit, no jump)
-    const fit = model.nodes.some((n) => n.pin) ? { scale: 1, ox: ctx.w / 2, oy: ctx.h / 2 } : fitTransform(final, radii, ctx.w, ctx.h, 6, ctx.bool('autoFit'));
-    const pos = positionsAt(res, ctx.time === Infinity ? 1 : ctx.time / SETTLE);
-    const X = (i: number) => fit.ox + pos[2 * i] * fit.scale;
-    const Y = (i: number) => fit.oy + pos[2 * i + 1] * fit.scale;
-    const dark = T.dark;
-    const shade = (gi: number) => dark.dk8[gi % dark.dk8.length];
-    const linkColor = {
-      spoke: pick(T, '#3F3E38', dark.linkSame),
-      intra: pick(T, '#33322D', dark.linkCross),
-      backbone: pick(T, '#55534B', dark.linkSame),
-      cross: pick(T, '#2E2D29', dark.linkFaint),
-    };
-    const linkOpacity = { spoke: ctx.num('spokeOpacity'), intra: ctx.num('intraOpacity'), backbone: ctx.num('backboneOpacity'), cross: ctx.num('crossOpacity') };
-    const rel = (i: number) => [`n${i}`, ...model.neighbors[i].map((j) => `n${j}`)].join(' ');
-    const drag = ctx.bool('drag');
-
-    const vp = el(ctx.root, 'g', { 'data-cs-viewport': 1, 'data-cs-fit': `${fit.scale} ${fit.ox} ${fit.oy} ${ctx.w} ${ctx.h}` });
-    model.links.forEach((l, j) => {
-      el(vp, 'path', {
-        d: edgePath(X(l.s), Y(l.s), X(l.t), Y(l.t), curveOf(l, s)),
-        fill: 'none',
-        stroke: linkColor[l.kind],
-        'stroke-width': Math.round(linkWidth(l, model, s) * 1000) / 1000,
-        opacity: linkOpacity[l.kind],
-        class: 'cs-link',
-        'data-cs-rel': `n${l.s} n${l.t}`,
-        'data-cs-link': j,
-      });
+    const { model } = buildGraph(ctx.data), sim = simulate(model, params(ctx.s, ctx.w, ctx.h)), radii = model.nodes.map((n) => size(ctx.s, n)), names = ctx.bool('hubLabels');
+    // dragged layouts are saved in px from the middle, so they are drawn as they are
+    const fit = hasPositions(ctx.data) ? { scale: 1, ox: ctx.w / 2, oy: ctx.h / 2 } : fitTransform(sim.frames[sim.frames.length - 1], radii.map((r) => r + 3), ctx.w, ctx.h, 10, ctx.bool('autoFit'));
+    const p = progress(ctx, 0, SETTLE, (t) => t), pos = positionsAt(sim, p), X = (i: number) => fit.ox + pos[2 * i] * fit.scale, Y = (i: number) => fit.oy + pos[2 * i + 1] * fit.scale;
+    const tone = (g: number) => (ctx.spot ? shade(ctx, 1.6 + (g % 4) * 0.8, 6) : hue(ctx, g)), view = el(ctx.root, 'g', { 'data-cs-viewport': 1, 'data-cs-fit': `${fit.scale} ${fit.ox} ${fit.oy} ${ctx.w} ${ctx.h}` });
+    const kinds = { spoke: 'spokeOpacity', intra: 'intraOpacity', backbone: 'backboneOpacity', cross: 'crossOpacity' }, under = el(view, 'g'), over = el(view, 'g'), biggest = model.nodes.reduce((m, n, i) => (n.hub && n.value > (model.nodes[m]?.hub ? model.nodes[m].value : -1) ? i : m), -1);
+    model.links.forEach((l, k) => {
+      const a = model.nodes[l.s], b = model.nodes[l.t], leaf = a.hub ? b : a, wide = l.kind === 'spoke' ? ctx.num('spokeWidth') + leaf.value * ctx.num('spokeScale') : l.kind === 'backbone' ? ctx.num('backboneWidth') + (l.weight ?? 0) * ctx.num('backboneScale') : ctx.num('thinWidth');
+      el(under, 'path', { d: edgePath(X(l.s), Y(l.s), X(l.t), Y(l.t), bow(ctx.s, l)), fill: 'none', stroke: l.kind === 'backbone' ? ctx.c.soft : l.kind === 'cross' ? ctx.c.faint : tone(leaf.gi), 'stroke-width': ctx.sw(wide), 'stroke-opacity': ctx.num(kinds[l.kind]), 'stroke-linecap': 'round', class: 'cs-glow', 'data-cs-link': k, 'data-cs-rel': `m${l.s} m${l.t}`, style: `--cs-glow:${ctx.c.ink};--cs-glow-o:.8;--cs-dim:.05` });
     });
-    const unit = ctx.str('tipSuffix');
+    const grow = Math.min(1, p * 4);
     model.nodes.forEach((n, i) => {
-      const c = el(vp, 'circle', {
-        cx: X(i), cy: Y(i), r: radii[i], fill: shade(n.gi),
-        stroke: n.hub && ctx.num('hubBorder') > 0 ? dark.cardBg : undefined,
-        'stroke-width': n.hub && ctx.num('hubBorder') > 0 ? ctx.num('hubBorder') : undefined,
-        class: 'cs-node',
-        'data-cs-rel': rel(i),
-        'data-cs-node': i,
-        'data-cs-drag': drag ? 1 : undefined,
-      });
-      keyed(c, `n${i}`);
-      tip(c, `${n.id} — ${ctx.fmt(n.value)}${unit}`.trim());
+      const near = [i, ...model.neighbors[i]].map((k) => `m${k}`).join(' '), color = ctx.spot && i === biggest ? ctx.c.accent : tone(n.gi), ring = n.hub ? ctx.num('hubBorder') : 0, r = radii[i] * grow;
+      live(el(over, 'circle', { cx: X(i), cy: Y(i), r: Math.max(0.3, r - ring / 2), fill: n.hub ? ctx.c.card : color, stroke: ring > 0 ? color : undefined, 'stroke-width': ring || undefined, 'data-cs-node': i, 'data-cs-drag': 1, 'data-cs-rel': near }), i, `${n.id}${n.hub ? '' : `, ${n.group}`}\n${n.hub ? `${ctx.fmt(model.neighbors[i].filter((k) => !model.nodes[k].hub).length)} linked` : `${ctx.fmt(n.value)} ${ctx.str('tipSuffix')}`}`);
     });
-    const fs = ctx.fs(ctx.num('hubLabelSize'));
-    const mid = 0.3638 * fs; // canvas "middle" baseline → alphabetic
-    if (ctx.bool('hubLabels')) {
-      model.nodes.forEach((n, i) => {
-        if (!n.hub) return;
-        txt(vp, {
-          x: X(i), y: Y(i) + mid, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: dark.cardBg,
-          class: 'cs-node', 'data-cs-rel': rel(i), 'data-cs-label': i, 'data-cs-dy': mid, 'pointer-events': 'none',
-        }, n.id);
-      });
-    }
-    // labels that appear on hover (live views only)
+    // names of the small dots, shown while the pointer is on one (live views only)
     model.nodes.forEach((n, i) => {
-      const dx = radii[i] + 4;
-      txt(vp, {
-        x: X(i) + dx, y: Y(i) + mid, 'font-size': fs, 'font-weight': 800, fill: dark.dk8[0],
-        class: 'cs-hover-label', 'data-cs-ui': 1, 'data-cs-rel': `n${i}`, 'data-cs-label': i, 'data-cs-dx': dx, 'data-cs-dy': mid,
-      }, n.id);
+      if (n.hub && names) return;
+      const dy = -(radii[i] + 8);
+      label(ctx, view, X(i), Y(i) + dy, n.id, { size: 12, weight: 600, fill: ctx.c.ink, at: 'middle', halo: 4, attrs: { class: 'cs-hover-label', 'data-cs-ui': 1, 'data-cs-label': i, 'data-cs-dx': 0, 'data-cs-dy': dy, 'data-cs-rel': `m${i}` } });
+    });
+    if (names) model.nodes.forEach((n, i) => {
+      if (!n.hub) return;
+      const s = ctx.num('hubLabelSize'), dy = radii[i] + 5 + ctx.fs(s) * 0.76, near = [i, ...model.neighbors[i]].map((k) => `m${k}`).join(' ');
+      label(ctx, view, X(i), Y(i) + dy, clip(ctx, n.id, 160, s, 600), { size: s, weight: 600, fill: ctx.c.ink, at: 'middle', halo: 4, attrs: { 'data-cs-label': i, 'data-cs-dx': 0, 'data-cs-dy': dy, 'data-cs-rel': near, 'pointer-events': 'none', opacity: p < 0.35 ? 0 : p < 0.7 ? (p - 0.35) / 0.35 : undefined } });
     });
   },
   interact(api) {
-    if (!api.enabled.drag) return;
-    const { model } = buildGraph(api.data);
-    const p = params(api.settings);
-    const res = simulate(model, p);
+    if (!api.enabled.drag) return undefined;
+    const { model } = buildGraph(api.data), f = readFit(api.svg), p = params(api.settings, f.w, f.h), sim = simulate(model, p);
     return attachLiveDrag({
-      svg: api.svg,
-      model,
-      engine: d3Engine(model, p),
-      final: res.frames[res.frames.length - 1],
-      fit: () => readFit(api.svg),
-      radii: model.nodes.map((n) => diameter(n, api.settings) / 2),
-      curve: (l) => curveOf(l, api.settings),
-      onStart: () => api.finish(),
-      onSettled: (pos, fit) => {
-        const { w, h } = readFit(api.svg);
-        api.commitData?.(withPositions(api.data, model, pos, fit, w, h));
+      svg: api.svg, model, engine: d3Engine(model, p, 0.06), final: sim.frames[sim.frames.length - 1], fit: () => readFit(api.svg), radii: model.nodes.map((n) => size(api.settings, n)), curve: (l) => bow(api.settings, l), onStart: () => api.finish(),
+      onSettled: (at, fit) => {
+        const g = readFit(api.svg);
+        api.commitData?.(withPositions(api.data, model, at, fit, g.w, g.h));
       },
     });
   },

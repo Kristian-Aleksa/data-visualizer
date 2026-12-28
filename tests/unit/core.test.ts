@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import B01 from '../../src/charts/basics/B01';
-import G01 from '../../src/charts/glance/G01';
+import E01 from '../../src/charts/essentials/E01';
+import H01 from '../../src/charts/headline/H01';
 import N01 from '../../src/charts/networks/N01';
 import { buildGraph } from '../../src/charts/shared/forcegraph';
 import { CATALOG } from '../../src/charts/catalog';
@@ -8,17 +8,17 @@ import { contrast } from '../../src/core/color';
 import { validateData } from '../../src/core/data';
 import { cubicBezier } from '../../src/core/ease';
 import { formatNumber } from '../../src/core/format';
-import { rndAbs, rndSigned } from '../../src/core/rnd';
+import { bell, mulberry32, noise, wiggle } from '../../src/core/rnd';
 import { buildScene, timeAtProgress } from '../../src/core/scene';
 import { serialize } from '../../src/core/serialize';
 import { familyFromStack, FONT_CHOICES, FONTS, fontInfo, fontStack, weightFor, type Face } from '../../src/core/fonts';
 import { TEXT_METRICS } from '../../src/core/text/all-metrics';
 import { lineBox, measure, selectTextFont } from '../../src/core/text/metrics';
-import { MONO, PALM, PORCELAIN, WIRE, themeFromPalette, paletteFromTheme } from '../../src/core/theme';
+import { GRAPHITE, LAGOON, ORCHARD, PRESETS, VOLTAGE, themeFromPalette, paletteFromTheme } from '../../src/core/theme';
 import type { ChartData } from '../../src/core/types';
 import type { VNode } from '../../src/core/vnode';
 
-const THEMES = [MONO, PORCELAIN, PALM, WIRE];
+const THEMES = [GRAPHITE, LAGOON, ORCHARD, VOLTAGE];
 
 function find(root: VNode, pred: (n: VNode) => boolean): VNode[] {
   const out: VNode[] = [];
@@ -31,12 +31,18 @@ function find(root: VNode, pred: (n: VNode) => boolean): VNode[] {
 }
 
 describe('deterministic helpers', () => {
-  it('keeps both rnd() variants exactly as in the source', () => {
-    expect(rndAbs(1, 2)).toBe(Math.abs(((1 * 73856093) ^ (2 * 19349663)) % 1000) / 1000);
-    // the signed variant can go negative (Glance / dense graphs rely on that)
-    const anyNegative = Array.from({ length: 50 }, (_, i) => rndSigned(i + 1, 17)).some((v) => v < 0);
-    expect(anyNegative).toBe(true);
-    expect(Array.from({ length: 50 }, (_, i) => rndAbs(i + 1, 17)).every((v) => v >= 0 && v < 1)).toBe(true);
+  it('gives the same random numbers every time, in the range it promises', () => {
+    const many = Array.from({ length: 2000 }, (_, i) => i);
+    expect(many.every((i) => noise(i, 3) === noise(i, 3) && noise(i, 3) >= 0 && noise(i, 3) < 1)).toBe(true);
+    expect(many.every((i) => Math.abs(wiggle(i, 3)) <= 1)).toBe(true);
+    // spread evenly, centred where expected, and unrelated between purposes
+    const mean = (f: (i: number) => number) => many.reduce((s, i) => s + f(i), 0) / many.length;
+    expect(mean((i) => noise(i, 3))).toBeCloseTo(0.5, 1);
+    expect(mean((i) => bell(i, 3))).toBeCloseTo(0, 0);
+    expect(mean((i) => bell(i, 3) ** 2)).toBeCloseTo(1, 0);
+    expect(noise(5, 1)).not.toBe(noise(5, 2));
+    // the published mulberry32 reference value for seed 0
+    expect(mulberry32(0)()).toBeCloseTo(0.26642920868471265, 12);
   });
 
   it('solves CSS cubic-bezier like a browser', () => {
@@ -65,117 +71,101 @@ describe('deterministic helpers', () => {
 
   it('computes WCAG contrast', () => {
     expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 0);
-    expect(contrast(MONO.text, MONO.bg)).toBeGreaterThan(4.5);
   });
 });
 
-describe('B01 Rung Bars', () => {
-  it('lays out the default card exactly (padding, type sizes, line boxes)', () => {
-    const sc = buildScene(B01, { theme: MONO });
-    expect(sc.width).toBe(539);
-    expect(sc.height).toBe(450);
-    const L = sc.layout;
-    expect(L.title.top).toBe(28);
-    expect(L.region).toEqual({ x: 28, y: 79, w: 483, h: 330 });
-    // the 400×320 drawing fits the 483×330 area (xMidYMid meet)
-    expect(L.body.scale).toBeCloseTo(1.03125, 5);
-    expect(L.body.x).toBeCloseTo(28 + (483 - 412.5) / 2, 5);
+describe('palettes', () => {
+  it('keeps titles, labels and values readable on both kinds of card', () => {
+    for (const t of Object.values(PRESETS)) for (const tone of [t.light, t.dark]) {
+      expect(contrast(tone.ink, tone.card), `${t.name} ink`).toBeGreaterThan(10);
+      expect(contrast(tone.soft, tone.card), `${t.name} soft`).toBeGreaterThan(4.5);
+      expect(tone.series.length).toBeGreaterThanOrEqual(6);
+      expect(new Set(tone.series).size).toBe(tone.series.length);
+      // the six steps really go from quiet to strong
+      const steps = tone.seq.map((c) => contrast(c, tone.card));
+      const climbing = t.spotlight ? steps.slice(0, 5) : steps;
+      expect(climbing).toEqual([...climbing].sort((a, b) => a - b));
+    }
+  });
+});
+
+describe('E01 Plate Columns', () => {
+  const marks = (theme = GRAPHITE) => buildScene(E01, { theme });
+
+  it('stacks one plate per unit', () => {
+    // cups sold: 41 + 33 + 24 + 13 + 9 + 6, plus the ink line they stand on
+    const sc = marks();
+    const plates = find(sc.body, (n) => n.tag === 'rect');
+    expect(plates.length).toBe(126);
+    const values = find(sc.body, (n) => n.tag === 'text').map((n) => n.text);
+    for (const v of ['41', '33', '24', '13', '9', '6', 'Espresso', 'Cocoa']) expect(values).toContain(v);
   });
 
-  it('draws one rung per unit with its seeded jitter', () => {
-    const sc = buildScene(B01, { theme: MONO });
-    const rungs = find(sc.body, (n) => n.tag === 'line' && n.attrs.stroke === MONO.data);
-    expect(rungs.length).toBe(38 + 27 + 22 + 16 + 11 + 7);
-    const first = rungs[0];
-    const w = 14 - 1.5 + rndAbs(1, 2) * 3;
-    expect(Number(first.attrs.x1)).toBeCloseTo(56 - w, 6);
-    expect(Number(first.attrs.opacity)).toBeCloseTo(0.5 + rndAbs(2, 4) * 0.5, 6);
-    expect(first.anim?.fx).toBe('fade');
+  it('cuts the last plate to the part that is left over', () => {
+    const sc = buildScene(E01, { theme: GRAPHITE, data: { rows: [{ label: 'A', value: 4 }, { label: 'B', value: 2.5 }] }, settings: { widthJitter: 0, dotEvery: 0 } });
+    const w = find(sc.body, (n) => n.tag === 'rect').map((n) => Number(n.attrs.width));
+    expect(w.length).toBe(4 + 3);
+    expect(w[6] / w[5]).toBeCloseTo(0.5, 1);
   });
 
-  it('follows each palette: Wire makes the largest bar orange, Palm shades by rank', () => {
-    const wire = buildScene(B01, { theme: WIRE });
-    expect(find(wire.body, (n) => n.tag === 'line' && n.attrs.stroke === WIRE.hero).length).toBe(38);
-    expect(find(wire.body, (n) => n.tag === 'line' && n.attrs['stroke-width'] === 1.8).length).toBeGreaterThan(0);
-    const palm = buildScene(B01, { theme: PALM });
-    const colors = new Set(find(palm.body, (n) => n.tag === 'line' && Number(n.attrs['stroke-width']) > 1).map((n) => n.attrs.stroke));
-    expect(colors.size).toBe(6);
-    const caption = find(palm.body, (n) => n.tag === 'text' && (n.text ?? '').startsWith('ONE RUNG'))[0];
-    expect(caption.text).toBe('ONE RUNG = $1K · SHADE = RANK · DOT MARKS EVERY FIFTH');
+  it('follows the palette: Voltage lights up the largest column only, the others shade by rank', () => {
+    const fills = (theme: typeof GRAPHITE) => find(marks(theme).body, (n) => n.tag === 'rect').map((n) => n.attrs.fill);
+    expect(fills(VOLTAGE).filter((f) => f === VOLTAGE.light.accent).length).toBe(41);
+    expect(new Set(fills(VOLTAGE)).size).toBe(2);
+    expect(new Set(fills(ORCHARD)).size).toBeGreaterThan(3);
   });
 
   it('is a pure function: same input, same SVG', () => {
-    const a = serialize(buildScene(B01, { theme: PORCELAIN }).root);
-    const b = serialize(buildScene(B01, { theme: PORCELAIN }).root);
-    expect(a).toBe(b);
+    expect(serialize(marks(LAGOON).root)).toBe(serialize(marks(LAGOON).root));
   });
 
   it('exports clean SVG at any frame', () => {
-    const sc = buildScene(B01, { theme: MONO });
+    const sc = marks();
     for (const t of [0, 0.3, 1]) {
       const svg = serialize(sc.root, { tau: timeAtProgress(t, sc.timeline), timing: sc.timing, idPrefix: 'x-' });
-      expect(svg).toContain('viewBox="0 0 539 450"');
+      expect(svg).toContain(`viewBox="0 0 ${sc.width} ${sc.height}"`);
       expect(svg).not.toContain('var(--');
       expect(svg).not.toContain('foreignObject');
       expect(svg).not.toContain('data-cs-hit');
       expect(svg).not.toContain('paint-order');
     }
-    // at t = 0 every rung is still invisible
-    const start = serialize(sc.root, { tau: 0, timing: sc.timing });
-    expect(start).toMatch(/<line[^>]*opacity="0"/);
+    expect(serialize(sc.root, { tau: 0, timing: sc.timing })).not.toBe(serialize(sc.root, { tau: timeAtProgress(1, sc.timeline), timing: sc.timing }));
   });
 
   it('shows a friendly message instead of crashing on bad data', () => {
-    const sc = buildScene(B01, { theme: MONO, data: { rows: [{ label: 'A', value: 'lots' }] } });
+    const sc = buildScene(E01, { theme: GRAPHITE, data: { rows: [{ label: 'A', value: 'lots' }] } });
     expect(sc.fatal).toBe(true);
     expect(sc.issues[0].message).toMatch(/at least 1 complete row/);
     expect(sc.issues.some((i) => /should be a number/.test(i.message))).toBe(true);
-    const v = validateData(B01.dataSchema, { rows: [{ label: 'A', value: '1,200' }] });
+    const v = validateData(E01.dataSchema, { rows: [{ label: 'A', value: '1,200' }] });
     expect(v.data.rows[0].value).toBe(1200);
   });
 });
 
-describe('G01 Chunky Bars', () => {
-  it('keeps its bar, axis and label geometry', () => {
-    const sc = buildScene(G01, { theme: MONO });
-    expect(sc.width).toBe(689);
-    expect(sc.height).toBe(440);
-    expect(sc.layout.body.w).toBeCloseTo(633, 5);
-    const bars = find(sc.body, (n) => n.tag === 'path');
-    expect(bars.length).toBe(4);
-    // measured: bar.y = 198.689 / 54.188 / 99.345 / 154.959 with base 285.2 and width 65.832
-    const tops = bars.map((b) => Number(/V([\d.]+)/.exec(String(b.attrs.d))![1]));
-    const widths = bars.map((b) => {
-      const d = String(b.attrs.d);
-      const x0 = Number(/^M([\d.]+)/.exec(d)![1]);
-      const x1 = Number(/H([\d.]+)A/.exec(d)![1]);
-      return x1 - x0;
+describe('H01 Block Bars', () => {
+  it('draws bars in proportion to their values', () => {
+    const rows = [{ label: 'A', value: 10 }, { label: 'B', value: 40 }, { label: 'C', value: 20 }];
+    const sc = buildScene(H01, { theme: GRAPHITE, data: { rows } });
+    const tall = find(sc.body, (n) => n.tag === 'path').map((n) => {
+      const ys = [...String(n.attrs.d).matchAll(/V(-?[\d.]+)|M-?[\d.]+ (-?[\d.]+)|Q-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1] ?? m[2] ?? m[3]));
+      return Math.max(...ys) - Math.min(...ys);
     });
-    const r = 65.832 / 2;
-    [198.689, 54.188, 99.345, 154.959].forEach((y, i) => expect(tops[i] - r).toBeCloseTo(y, 2));
-    widths.forEach((w) => expect(w + r).toBeCloseTo(65.832, 2));
-    // colours by rank: PRO (largest) gets ink
-    expect(bars[1].attrs.fill).toBe('#1C1C1A');
+    expect(tall[1] / tall[0]).toBeCloseTo(4, 1);
+    expect(tall[2] / tall[0]).toBeCloseTo(2, 1);
   });
 
-  it('animates from t (bars grow from the axis)', () => {
-    const probe = buildScene(G01, { theme: MONO });
-    const mid = buildScene(G01, { theme: MONO }, 0.3);
-    const start = buildScene(G01, { theme: MONO }, 0);
-    expect(find(start.body, (n) => n.tag === 'path').length).toBe(0);
-    expect(find(mid.body, (n) => n.tag === 'path').length).toBeGreaterThan(0);
-    expect(probe.timeline.natural).toBeCloseTo(0.9 + 3 * 0.11, 5);
+  it('grows and counts up with time', () => {
+    const at = (t?: number) => find(buildScene(H01, { theme: GRAPHITE }, t).body, (n) => n.tag === 'text').map((n) => n.text).join();
+    expect(at(0.3)).not.toBe(at());
+    expect(at(99)).toBe(at());
   });
 
   it('renders in every palette without errors', () => {
-    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(PALM))]) {
-      const sc = buildScene(G01, { theme });
-      expect(sc.fatal).toBe(false);
-    }
+    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(ORCHARD))]) expect(buildScene(H01, { theme }).fatal).toBe(false);
   });
 });
 
-describe('N01 Force Graph, dense', () => {
+describe('N01 Constellations', () => {
   it('builds the demo network from its seeded generator', () => {
     const { model, issues } = buildGraph(N01.defaultData);
     expect(issues).toEqual([]);
@@ -183,20 +173,20 @@ describe('N01 Force Graph, dense', () => {
     expect(model.nodes.filter((n) => n.hub).length).toBe(8);
     const kinds = new Map<string, number>();
     model.links.forEach((l) => kinds.set(l.kind, (kinds.get(l.kind) ?? 0) + 1));
-    expect(kinds.get('spoke')).toBe(model.nodes.length - 8); // every service hangs off its hub
+    expect(kinds.get('spoke')).toBe(model.nodes.length - 8); // every member hangs off their club
     expect(kinds.get('backbone')).toBeGreaterThan(0);
     expect(kinds.get('cross')).toBeGreaterThan(0);
   });
 
   it('is a pure function: seeded physics gives the same SVG every time', () => {
-    const a = serialize(buildScene(N01, { theme: MONO }).root);
-    const b = serialize(buildScene(N01, { theme: MONO }).root);
+    const a = serialize(buildScene(N01, { theme: GRAPHITE }).root);
+    const b = serialize(buildScene(N01, { theme: GRAPHITE }).root);
     expect(a).toBe(b);
-    const mid1 = serialize(buildScene(N01, { theme: MONO }, 1.2).root);
-    const mid2 = serialize(buildScene(N01, { theme: MONO }, 1.2).root);
+    const mid1 = serialize(buildScene(N01, { theme: GRAPHITE }, 1.2).root);
+    const mid2 = serialize(buildScene(N01, { theme: GRAPHITE }, 1.2).root);
     expect(mid1).toBe(mid2);
     expect(mid1).not.toBe(a);
-    const other = serialize(buildScene(N01, { theme: MONO, settings: { seed: 2 } }).root);
+    const other = serialize(buildScene(N01, { theme: GRAPHITE, settings: { seed: 2 } }).root);
     expect(other).not.toBe(a);
   });
 
@@ -209,7 +199,7 @@ describe('N01 Force Graph, dense', () => {
       ],
       links: [{ source: 'a', target: 'zzz' }],
     };
-    const sc = buildScene(N01, { theme: MONO, data });
+    const sc = buildScene(N01, { theme: GRAPHITE, data });
     const text = sc.issues.map((i) => i.message).join('\n');
     expect(text).toMatch(/“a” is used twice/);
     expect(text).toMatch(/no node with the ID “zzz”/);
@@ -224,7 +214,7 @@ describe('N01 Force Graph, dense', () => {
       ],
       links: [{ source: 'hub', target: 'n1' }],
     };
-    const sc = buildScene(N01, { theme: MONO, data });
+    const sc = buildScene(N01, { theme: GRAPHITE, data });
     const { w, h } = sc.layout.body;
     const [hub, n1] = find(sc.body, (n) => n.tag === 'circle');
     expect(Number(hub.attrs.cx)).toBeCloseTo(w / 2, 6);
@@ -234,7 +224,7 @@ describe('N01 Force Graph, dense', () => {
   });
 
   it('renders in every palette, and exports SVG without live-only parts', () => {
-    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(WIRE))]) {
+    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(VOLTAGE))]) {
       const sc = buildScene(N01, { theme });
       expect(sc.fatal).toBe(false);
       const svg = serialize(sc.root, { idPrefix: 'n-' });
@@ -246,19 +236,22 @@ describe('N01 Force Graph, dense', () => {
 });
 
 describe('fonts', () => {
-  it('offers nine fonts, each with letter widths', () => {
-    expect(FONT_CHOICES.map((c) => c.value)).toEqual(['Inter', 'Aeonik', 'Roboto', 'Fira Sans', 'Montserrat', 'IBM Plex Serif', 'PT Serif', 'JetBrains Mono', 'Cascadia Mono']);
+  it('offers eighteen fonts, each with letter widths', () => {
+    expect(FONT_CHOICES.map((c) => c.value)).toEqual(['Inter', 'Allo', 'Geist', 'Google Sans Flex', 'Katagami Sans', 'Stack Sans Text', 'Stack Sans Headline', 'Stack Sans Notch', 'Roboto', 'Fira Sans', 'Montserrat', 'Geist Serif', 'IBM Plex Serif', 'PT Serif', 'JetBrains Mono', 'Cascadia Mono', 'Paper Mono', 'Sixrow']);
     for (const f of FONTS) if (f.name !== 'Inter') expect(TEXT_METRICS[f.name], f.name).toBeTruthy();
   });
 
   it('sets the chosen font on the chart, falling back to Inter', () => {
     expect(fontStack('Inter')).toBe('Inter, sans-serif');
-    expect(fontStack('Aeonik')).toBe("'Aeonik', Inter, sans-serif");
+    expect(fontStack('Allo')).toBe("'Allo', Inter, sans-serif");
+    // a font Graphit no longer has, in work saved earlier
+    expect(fontStack('Aeonik')).toBe('Inter, sans-serif');
+    expect(fontStack('Geist')).toBe("'Geist', Inter, sans-serif");
     expect(fontStack('PT Serif')).toBe("'PT Serif', Inter, serif");
     expect(fontStack('Cascadia Mono')).toBe("'Cascadia Mono', Inter, monospace");
     expect(fontStack('Comic Sans')).toBe('Inter, sans-serif');
     expect(familyFromStack(fontStack('IBM Plex Serif'))).toBe('IBM Plex Serif');
-    expect(buildScene(B01, { theme: MONO, settings: { fontFamily: 'Montserrat' } }).root.attrs['font-family']).toBe("'Montserrat', Inter, sans-serif");
+    expect(buildScene(E01, { theme: GRAPHITE, settings: { fontFamily: 'Montserrat' } }).root.attrs['font-family']).toBe("'Montserrat', Inter, sans-serif");
   });
 
   it('draws a missing weight with the one a browser would pick', () => {
@@ -266,7 +259,9 @@ describe('fonts', () => {
     expect(['400', '500', '600', '700', '800', '400i'].map((f) => weightFor(pt, f as Face))).toEqual([400, 400, 700, 700, 700, 400]);
     const plex = fontInfo('IBM Plex Serif');
     expect(weightFor(plex, '800')).toBe(700);
-    expect(weightFor(fontInfo('Aeonik'), '600')).toBe(700);
+    expect(weightFor(fontInfo('Geist'), '600')).toBe(600);
+    expect(weightFor(fontInfo('Stack Sans Text'), '800')).toBe(700);
+    expect(weightFor(fontInfo('Geist Serif'), '700')).toBe(400);
   });
 
   it('measures text with the chosen font’s widths while its chart is drawn, then goes back to Inter', () => {
@@ -283,26 +278,26 @@ describe('fonts', () => {
     expect(widths('Cascadia Mono')).toBeCloseTo(15 * 16 * (1200 / 2048), 9);
     expect(widths('JetBrains Mono')).toBeCloseTo(15 * 16 * 0.6, 9);
     // a character a font lacks is measured as Inter draws it
-    const restore = selectTextFont('Aeonik');
+    const restore = selectTextFont('Geist');
     const circled = measure('①', 16, 400);
     restore();
     expect(circled).toBeCloseTo(measure('①', 16, 400), 9);
     expect(measure('Revenue by plan', 16, 700)).toBe(inter);
-    buildScene(B01, { theme: MONO, settings: { fontFamily: 'Roboto' } });
+    buildScene(E01, { theme: GRAPHITE, settings: { fontFamily: 'Roboto' } });
     expect(measure('Revenue by plan', 16, 700)).toBe(inter);
   });
 
   it('wraps a long title earlier in a wide font', () => {
     const title = 'Revenue by plan for every region we sell in, quarter by quarter, before and after the price change';
-    const lines = (fontFamily: string) => buildScene(B01, { theme: MONO, settings: { fontFamily, title } }).layout.title.lines.length;
+    const lines = (fontFamily: string) => buildScene(E01, { theme: GRAPHITE, settings: { fontFamily, title } }).layout.title.lines.length;
     expect(lines('Montserrat')).toBeGreaterThanOrEqual(lines('Inter'));
     expect(lines('Cascadia Mono')).toBeGreaterThan(lines('PT Serif'));
   });
 });
 
 describe('catalog', () => {
-  it('lists all 65 charts once', () => {
-    expect(CATALOG.length).toBe(65);
-    expect(new Set(CATALOG.map((c) => c.id)).size).toBe(65);
+  it('lists all 73 charts once', () => {
+    expect(CATALOG.length).toBe(73);
+    expect(new Set(CATALOG.map((c) => c.id)).size).toBe(73);
   });
 });

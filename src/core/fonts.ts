@@ -3,14 +3,23 @@
 
 export type FamilyName =
   | 'Inter'
-  | 'Aeonik'
+  | 'Allo'
+  | 'Geist'
+  | 'Google Sans Flex'
+  | 'Katagami Sans'
+  | 'Stack Sans Text'
+  | 'Stack Sans Headline'
+  | 'Stack Sans Notch'
   | 'Roboto'
   | 'Fira Sans'
   | 'Montserrat'
+  | 'Geist Serif'
   | 'IBM Plex Serif'
   | 'PT Serif'
   | 'JetBrains Mono'
-  | 'Cascadia Mono';
+  | 'Cascadia Mono'
+  | 'Paper Mono'
+  | 'Sixrow';
 
 /** The six faces the charts use: weights 400–800 and italic 400. */
 export type Face = '400' | '500' | '600' | '700' | '800' | '400i';
@@ -23,22 +32,35 @@ export interface FontInfo {
   weights: number[];
   /** whether Google Fonts serves it (code exports can link to it instead of embedding the files) */
   google: boolean;
+  /** has no italic: italic text is drawn upright */
+  upright?: true;
+  /** shown after the name in the Font menu */
+  hint?: string;
 }
 
 export const FONTS: FontInfo[] = [
   { name: 'Inter', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true },
-  { name: 'Aeonik', generic: 'sans-serif', weights: [400, 500, 700, 800], google: false },
+  { name: 'Allo', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: false, upright: true },
+  { name: 'Geist', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true },
+  { name: 'Google Sans Flex', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true, upright: true },
+  { name: 'Katagami Sans', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: false },
+  { name: 'Stack Sans Text', generic: 'sans-serif', weights: [400, 500, 600, 700], google: true, upright: true },
+  { name: 'Stack Sans Headline', generic: 'sans-serif', weights: [400, 500, 600, 700], google: true, upright: true },
+  { name: 'Stack Sans Notch', generic: 'sans-serif', weights: [400, 500, 600, 700], google: true, upright: true },
   { name: 'Roboto', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true },
   { name: 'Fira Sans', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true },
   { name: 'Montserrat', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: true },
+  { name: 'Geist Serif', generic: 'serif', weights: [400], google: false, upright: true, hint: 'one weight' },
   { name: 'IBM Plex Serif', generic: 'serif', weights: [400, 500, 600, 700], google: true },
   { name: 'PT Serif', generic: 'serif', weights: [400, 700], google: true },
   { name: 'JetBrains Mono', generic: 'monospace', weights: [400, 500, 600, 700, 800], google: true },
   { name: 'Cascadia Mono', generic: 'monospace', weights: [400, 500, 600, 700], google: true },
+  { name: 'Paper Mono', generic: 'monospace', weights: [400, 500, 600, 700, 800], google: false, upright: true },
+  { name: 'Sixrow', generic: 'sans-serif', weights: [400, 500, 600, 700, 800], google: false, hint: 'capitals only' },
 ];
 
 /** Choices for the Font setting. */
-export const FONT_CHOICES = FONTS.map((f) => ({ value: f.name, label: f.name }));
+export const FONT_CHOICES = FONTS.map((f) => ({ value: f.name, label: f.hint ? `${f.name} (${f.hint})` : f.name }));
 
 /** The font for a Font setting value (Inter when it isn't one of ours). */
 export const fontInfo = (name: unknown): FontInfo => FONTS.find((f) => f.name === String(name ?? '')) ?? FONTS[0];
@@ -61,7 +83,6 @@ export function familyFromStack(stack: unknown): FamilyName {
 /**
  * The weight a face is drawn in when the font lacks it, picked the way browsers do: a missing
  * 500 uses 400; a missing 600 or 800 uses the next heavier weight, else the next lighter one.
- * (Aeonik's 800 is its Black, listed as 800 here.)
  */
 export function weightFor(f: FontInfo, face: Face): number {
   const want = face === '400i' ? 400 : Number(face);

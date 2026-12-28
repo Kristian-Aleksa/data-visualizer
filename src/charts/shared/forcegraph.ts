@@ -1,4 +1,4 @@
-// Shared force-directed network engine (N01 and G09).
+// Shared force-directed network engine (N01 and H09).
 //
 // Layout is computed with d3-force from a fixed random seed for a fixed number of ticks, and
 // every tick is recorded, so the entrance ("the network shakes itself into place") is a pure
@@ -248,11 +248,15 @@ export interface LiveSim {
 /** Starts a live simulation from these positions; calls `onTick` after every step. */
 export type LiveEngine = (start: Float32Array, onTick: () => void) => LiveSim;
 
-/** Live d3-force physics: the dragged node stays where it's dropped while the rest settles. */
-export function d3Engine(model: GraphModel, params: SimParams): LiveEngine {
+/**
+ * Live d3-force physics: the dragged node stays where it's dropped while the rest settles. `home`
+ * (0..1) tugs every other node back to where it was, so one drag never spins the whole network.
+ */
+export function d3Engine(model: GraphModel, params: SimParams, home = 0): LiveEngine {
   return (start, onTick) => {
     const nodes: N[] = model.nodes.map((_, k) => ({ i: k, x: start[2 * k], y: start[2 * k + 1] }));
     const sim = forces(model, params, nodes).alpha(0.3).alphaTarget(0.25).on('tick', onTick);
+    if (home > 0) sim.force('hx', forceX<N>((d) => start[2 * d.i]).strength(home)).force('hy', forceY<N>((d) => start[2 * d.i + 1]).strength(home));
     return {
       nodes,
       hold(i, x, y) {

@@ -4,7 +4,7 @@
 // theme, t) entry point.
 
 import type { EaseFn } from './ease';
-import type { Theme } from './theme';
+import type { Theme, Tone } from './theme';
 import type {
   ChartData, DataSchema, Family, Field, Interaction, Issue, Kind, PaletteNeed, Row, Settings, Supports,
 } from './types';
@@ -23,8 +23,10 @@ export interface DrawContext {
   bool(key: string): boolean;
   str(key: string): string;
   theme: Theme;
-  /** True for the Mono palette (some marks use Mono's exact greys). */
-  mono: boolean;
+  /** The palette's colours for this card (light or dark). */
+  c: Tone;
+  /** The palette wants neutral marks with one element in the accent colour. */
+  spot: boolean;
   /** Natural seconds since the entrance started; Infinity = final frame. */
   time: number;
   /** Multiplier on stagger delays (from the Stagger setting). */
@@ -35,15 +37,8 @@ export interface DrawContext {
   fs(px: number): number;
   /** Number formatted with the Number format settings. */
   fmt(v: number): string;
-  /** Stroke width after the colour presets' line thickening. */
+  /** Stroke width after the palette's line thickening. */
   sw(w: number): number;
-}
-
-export interface FrameColors {
-  bg: string;
-  title: string;
-  sub: string;
-  src: string;
 }
 
 /** Handed to a chart's own interaction code (e.g. dragging nodes) in live views. */
@@ -67,12 +62,8 @@ export interface ChartSpec {
   kinds: Kind[];
   /** One plain-English line. */
   description: string;
-  /**
-   * The chart's default card: width and chart area height in px, whether it is a dark card, and
-   * its type style ('gallery' = compact cards, 'large' = big stand-alone views). `side` puts the
-   * title, subtitle, note and legend in a column of that width beside the chart (L03).
-   */
-  card: { width: number; chartHeight: number; dark?: boolean; style?: 'gallery' | 'large'; side?: number };
+  /** The chart's default card: width and chart area height in px, and whether it is a dark card. */
+  card: { width: number; chartHeight: number; dark?: boolean };
   /** The chart's own drawing size. Responsive charts re-lay out to any artboard shape. */
   size: { w: number; h: number; responsive?: boolean };
   dataSchema: DataSchema;
@@ -87,11 +78,10 @@ export interface ChartSpec {
   caption?: (s: Settings, theme: Theme, data: ChartData) => string;
   paletteNeeds: PaletteNeed[];
   interactions: Interaction[];
-  /** 'effects': marks use fade/pop/draw. 'self': draw() animates itself from ctx.time. */
+  /** 'effects': marks carry an Enter. 'self': draw() animates itself from ctx.time. */
   animation: 'effects' | 'self';
   /** For 'self' charts: natural entrance length in seconds. */
   naturalDuration?: (ctx: DrawContext) => number;
-  frame?: (theme: Theme) => Partial<FrameColors>;
   validate?: (data: ChartData, s: Settings) => Issue[];
   draw(ctx: DrawContext): void;
   /**

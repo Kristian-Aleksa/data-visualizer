@@ -1,27 +1,34 @@
 // A tiny virtual SVG tree. Charts build it with el()/txt()/tip(). The tree is then either
 // mounted into a live <svg> (preview, embed, standalone HTML) or serialized (SVG/MP4 export).
 //
-// Marks animate with CSS-style classes ('fade' | 'pop' | 'draw') plus an inline
-// `animation-delay`/`animation-duration`. el() reads those and stores them as an Anim spec,
-// so every frame can be computed from time instead of left to the browser.
+// A mark that takes part in the entrance animation carries an Enter: which effect, when it
+// starts and how long it takes. Every frame is computed from that, never left to the browser.
 
-import { CSS_EASE, cubicBezier, NAMED_EASE, type EaseFn } from './ease';
+import type { EaseFn } from './ease';
 
 export type AttrValue = string | number;
 export type AttrInput = Record<string, AttrValue | undefined | null | false>;
 
-export type Effect = 'fade' | 'pop' | 'draw';
+/**
+ * How a mark arrives:
+ *  fade  – appears;  pop – scales up from its middle (or from `ox`, `oy`);
+ *  draw  – a line draws itself;  rise – grows up from the line y = `oy`;
+ *  reach – grows sideways from the line x = `ox`;  settle – drops into place from `oy` px away.
+ */
+export type Effect = 'fade' | 'pop' | 'draw' | 'rise' | 'reach' | 'settle';
 
-export interface Anim {
+export interface Enter {
   fx: Effect;
   /** seconds */
   delay: number;
   /** seconds */
   dur: number;
-  ease: EaseFn;
+  ease?: EaseFn;
+  ox?: number;
+  oy?: number;
 }
 
-/** A text halo (a `paint-order:stroke` paper outline behind labels). */
+/** A text halo (a paper-coloured outline behind labels). */
 export interface Halo {
   color: string;
   width: number;
@@ -39,7 +46,7 @@ export interface VNode {
   attrs: Record<string, AttrValue>;
   children: VNode[];
   text?: string;
-  anim?: Anim;
+  anim?: Enter;
   /** Tooltip text (shown as the element's <title>). */
   tip?: string;
   /** Hover-highlight group: marks sharing a key light up together. */
@@ -50,101 +57,23 @@ export interface VNode {
   _box?: Box | null;
 }
 
-const DEFAULT_DUR: Record<Effect, number> = { fade: 0.9, pop: 0.5, draw: 1 };
-
-function seconds(v: string): number {
-  const s = v.trim();
-  if (s.endsWith('ms')) return parseFloat(s) / 1000;
-  return parseFloat(s);
-}
-
-/** `cubic-bezier(a,b,c,d)` or an easing name such as `quarticOut` (see ease.ts). */
-function timingFunction(v: string): EaseFn | undefined {
-  const m = /^cubic-bezier\(([^)]*)\)$/.exec(v.trim());
-  if (m) {
-    const [a, b, c, d] = m[1].split(',').map(Number);
-    return [a, b, c, d].every(Number.isFinite) ? cubicBezier(a, b, c, d) : undefined;
-  }
-  return NAMED_EASE[v.trim()];
-}
-
-export function vnode(tag: string, attrs: AttrInput = {}): VNode {
+export function vnode(tag: string, attrs: AttrInput = {}, enter?: Enter): VNode {
   const node: VNode = { tag, attrs: {}, children: [] };
-  setAttrs(node, attrs);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null && v !== false) node.attrs[k] = v;
+  if (enter) node.anim = enter;
   return node;
 }
 
-/** Apply attributes, interpreting class/style. */
-export function setAttrs(node: VNode, attrs: AttrInput): void {
-  let fx: Effect | undefined;
-  let delay = node.anim?.delay ?? 0;
-  let dur: number | undefined;
-  let ease: EaseFn | undefined;
-  let paintOrderStroke = false;
-  let haloColor: string | undefined;
-  let haloWidth: number | undefined;
-  const keptStyle: string[] = [];
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === 'class') {
-      const keep: string[] = [];
-      for (const tok of String(v).split(/\s+/)) {
-        if (tok === 'fade' || tok === 'pop' || tok === 'draw') fx = tok;
-        else if (tok) keep.push(tok);
-      }
-      if (keep.length) node.attrs.class = keep.join(' ');
-      continue;
-    }
-    if (k === 'style') {
-      for (const decl of String(v).split(';')) {
-        const i = decl.indexOf(':');
-        if (i < 0) continue;
-        const prop = decl.slice(0, i).trim();
-        const val = decl.slice(i + 1).trim();
-        if (prop === 'animation-delay') delay = seconds(val);
-        else if (prop === 'animation-duration') dur = seconds(val);
-        else if (prop === 'animation-timing-function') ease = timingFunction(val);
-        else if (prop === 'paint-order') paintOrderStroke = val.startsWith('stroke');
-        else if (prop === 'stroke') haloColor = val;
-        else if (prop === 'stroke-width') haloWidth = parseFloat(val);
-        else if (prop) keptStyle.push(`${prop}:${val}`);
-      }
-      continue;
-    }
-    node.attrs[k] = v;
-  }
-  if (paintOrderStroke && haloColor) {
-    node.halo = { color: haloColor, width: haloWidth ?? 1 };
-  } else {
-    // stroke declared in style without paint-order is an ordinary stroke
-    if (haloColor) keptStyle.push(`stroke:${haloColor}`);
-    if (haloWidth !== undefined) keptStyle.push(`stroke-width:${haloWidth}px`);
-  }
-  if (keptStyle.length) node.attrs.style = keptStyle.join(';');
-  // letter-spacing in em → px (design tools don't all read em units)
-  const ls = node.attrs['letter-spacing'];
-  const fsz = node.attrs['font-size'];
-  if (typeof ls === 'string' && ls.trim().endsWith('em') && typeof fsz === 'number') {
-    node.attrs['letter-spacing'] = Math.round(parseFloat(ls) * fsz * 1000) / 1000;
-  }
-  if (fx) node.anim = { fx, delay, dur: dur ?? DEFAULT_DUR[fx], ease: ease ?? CSS_EASE[fx] };
-  else if (node.anim) {
-    node.anim.delay = delay;
-    if (dur !== undefined) node.anim.dur = dur;
-    if (ease) node.anim.ease = ease;
-  }
-}
-
-/** Append a child element: el(parent, 'line', {...}). */
-export function el(parent: VNode, tag: string, attrs: AttrInput = {}): VNode {
-  const n = vnode(tag, attrs);
+/** Append a child element: el(parent, 'line', {...}, enter). */
+export function el(parent: VNode, tag: string, attrs: AttrInput = {}, enter?: Enter): VNode {
+  const n = vnode(tag, attrs, enter);
   parent.children.push(n);
   return n;
 }
 
-/** Append a <text>: txt(parent, {...}, 'label'). */
-export function txt(parent: VNode, attrs: AttrInput, text: string | number): VNode {
-  const n = el(parent, 'text', attrs);
+/** Append a <text>: txt(parent, {...}, 'label', enter). */
+export function txt(parent: VNode, attrs: AttrInput, text: string | number, enter?: Enter): VNode {
+  const n = el(parent, 'text', attrs, enter);
   n.text = String(text);
   return n;
 }

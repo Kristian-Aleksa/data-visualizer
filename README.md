@@ -1,74 +1,51 @@
 # Graphit
 
-Graphit is a website for designing charts. Pick one of 65 chart designs, change its data, text, fonts, colours, layout, interactivity and animation, then export it as **SVG**, **MP4/WebM video** or **code** you can paste straight into a website or app.
+Design a chart, then export it as **SVG**, **MP4/WebM video** or **code** for a website or app. There are 73 designs.
 
 Everything runs in your browser. Your data and charts are never uploaded to a server. The hosted site measures visits with Vercel Web Analytics and, if a project token is set, PostHog (anonymous, without cookies); neither receives your data or charts.
 
-![The Graphit gallery in the Wire palette](docs/screenshots/gallery-palette.png)
+![The gallery](docs/screenshots/gallery.png)
 
-## Screenshots
+## Open it on your computer
 
-**The editor.** Data and text on the left, a live preview in the middle, and size, colour and export settings on the right. Every number in a chart has a slider and a number box. Here the chart is set in Aeonik.
+You need [Node](https://nodejs.org), version 20.19 or newer. In Terminal, inside this folder:
 
-![Editing a US map chart](docs/screenshots/editor.png)
+```
+npm install          # once
+npm run build        # makes the dist folder
+npm start            # opens http://localhost:5180
+```
 
-**Code export, in dark mode.** Copy a chart as an HTML snippet, a complete page, a React component, a JavaScript module or an embed.
+Leave the Terminal window open while you use the app. Press Ctrl+C to stop. If port 5180 is taken, the app uses the next free one and prints the address. A copy that already has a `dist` folder only needs `npm start`.
 
-![The Code export tab](docs/screenshots/export-code.png)
+## Change the code
 
-**The gallery.** Filter by family or chart type, search by name, and preview every chart in four palettes: Mono, Porcelain, Palm and Wire.
-
-![The Graphit gallery in the Mono palette](docs/screenshots/gallery.png)
+```
+npm run dev          # http://localhost:5180, updates as you save
+npm test             # unit tests
+npm run test:e2e     # browser tests (CHROME=/path/to/chrome to use your own Chrome)
+```
 
 ## What's inside
 
-65 charts in six families:
-
 | Family | Charts |
 |---|---|
-| Basics (B01–B17) | Rung Bars, Hairline Line, Hairline Area, Tick Donut, Tick Rows, Paired Rungs, Stacked Rungs, Plumb Scatter, Rung Waterfall, Dot Heat, Tick Gauge, Dumbbell Queue, Nested Treemap, Rung Histogram, Tick Box, Stream Ribbon, Candlestick |
-| Glance (G01–G20) | Chunky Bars, Donut Redesigned, Pictorial Bar, Circular Graph, Tree, Dual Area, Scatter Morph, Diverging Bar, Force Graph, Stagger Delay, Custom Pie, Single Axis, Jitter Strip, Bar Race, Dynamic Data, Draw-in + Counter, Violin, Matrix Heat, Rank Strip, Aggregate Sankey |
-| Editorial (L01–L19) | Launch Fan, Dot Cascade, Barcode Lollipop, Arc Matrix, Radial Convergence, Cluster Field, Brand Spectrum, Dotty Matrix, Bubble Almanac, Radial Patchwork, Trend Lineage, Type Colonnade, Hourglass Stream, Hundred Field, Ballot Tally, Matrix Heat, Calendar Heat, Ridgeline, Parallel Coordinates |
-| Maps (M01–M02) | US State Choropleth, World Choropleth (shaded, or switched to bubbles) |
-| Networks (N01–N03) | Force Graph (dense), Circular Graph (dense), Thread Triptych |
-| Extras (X01–X04) | Tick Strip, Category Lollipop, Hundred Faces, Ballot Rings |
+| Story (S01–S20) | Rainbow Timeline, Bead Curtain, Season of Pins, Swell Grid, Dandelions, Archipelago, Character Line, Little Cities, Field Notebook, Day Rings, Life Lines, Name Wings, Strand Funnel, Full House, Abacus Rows, Pair Pyramid, Pocket Calendars, Hill Range, Loom, Tide Table |
+| Headline (H01–H22) | Block Bars, Waffle Block, Icon Count, Segment Ring, Bracket Tree, Shoreline, Three-way Morph, Tug Bars, Hub & Orbit, Pulse Bars, Two-way Pie, Sunrise Lanes, Scatter Rows, Overtake, Live Trace, Climb & Count, Drift Shapes, Heat Table, Rank Film, Two-bank Flow, Relay Lanes, Departure Board |
+| Essentials (E01–E22) | Plate Columns, Daily Line, Day Fence, Petal Ring, Tally Rows, Twin Plates, Layered Plates, Drop-line Scatter, Plate Waterfall, Punch Tiles, Stroke Gauge, Beaded Shift, Grouped Treemap, Plate Histogram, Lying Box Plot, River Bands, Wick Sticks, Ski Slopes, Garden Beds, Tree Rings, Fir Tree, Seesaw Survey |
+| Maps (M01–M02) | State Atlas, World Atlas |
+| Networks (N01–N03) | Constellations, Round Table, Three Shelves |
+| Extras (X01–X04) | Picket Fence, Lamp Posts, Class Photo, Little Suns |
 
-Every chart can be set in one of nine fonts. Pick one under **Text → Font** in the editor:
+- **Four palettes:** Graphite, Lagoon, Orchard and Voltage, each for light and dark cards, plus your own.
+- **Eighteen fonts, all open source:** Inter, Allo, Geist, Google Sans Flex, Katagami Sans, Stack Sans (Text, Headline and Notch), Roboto, Fira Sans, Montserrat, Geist Serif, IBM Plex Serif, PT Serif, JetBrains Mono, Cascadia Mono, Paper Mono and Sixrow (capitals only).
+- **Editor:** data table with paste, upload and CSV, text, number format, artboard sizes, animation, interactivity, undo, share links and settings files.
+- **Exports:** SVG (editable or outlined text), MP4/WebM, HTML, React, JavaScript module, embed.
 
-| Kind | Fonts |
-|---|---|
-| Sans serif | **Inter** (the default), Aeonik, Roboto, Fira Sans, Montserrat |
-| Serif | IBM Plex Serif, PT Serif |
-| Monospaced | JetBrains Mono, Cascadia Mono |
+![The editor](docs/screenshots/editor.png)
 
-## How it works
+## Read next
 
-- **One rule for every chart.** A chart is drawn by a pure function of data, settings, palette and animation time. The live preview, SVG export, every video frame and the code exports all call that same function, so they always match.
-- **Charts are hand-written SVG.** No charting library is used. Each chart is built with the same small helpers (`el`, `txt`, `tip`), and every number in it is a setting.
-- **The editor is generated.** Each chart lists its settings (ranges, options, defaults), and the editor builds the sliders, number boxes, colour pickers and switches from that list.
-
-More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-### Project layout
-
-```
-src/
-  core/         chart engine: shapes, animation, palettes, card layout, text measuring, SVG output
-  charts/       one file per chart (e.g. charts/basics/B01.ts), shared layout helpers,
-                registry.ts (every chart) and catalog.ts (the gallery's order and titles)
-  runtime/      playback and interactions, shared by the preview, embeds and exported code
-  export/       SVG, video and code exports
-  pages/, ui/   the React app: gallery, editor and embed page
-  state/        saved edits, undo/redo, share links
-  styles/       app styles and font loading
-public/fonts/   Inter and Aeonik font files (the other fonts come from @fontsource packages)
-scripts/        build helpers: per-chart export bundles, letter widths, map outlines
-tests/          unit tests (Vitest) and browser tests (Playwright)
-docs/           architecture notes and the screenshots above
-```
-
-## Fonts and map data
-
-- **Inter, Roboto, Fira Sans, Montserrat, IBM Plex Serif, PT Serif, JetBrains Mono and Cascadia Mono** are free, open-source fonts.
-- **Aeonik** is a commercial font. Its files are in `public/fonts/aeonik/`, so anyone who visits the published site can download them. Make sure your Aeonik licence covers use on a website. If it doesn't, remove Aeonik before publishing: delete that folder and its entries in `src/core/fonts.ts`, `src/export/fonts.ts` and `src/core/text/all-metrics.ts`.
-- **Map outlines** come from [Natural Earth](https://www.naturalearthdata.com) (countries) and the [U.S. Census Bureau](https://www.census.gov) (states), both public domain.
+- [docs/CHARTS.md](docs/CHARTS.md): what each chart draws.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code works.
+- [public/THIRD-PARTY-LICENSES.txt](public/THIRD-PARTY-LICENSES.txt): licences of the packages, fonts and map data.

@@ -1,17 +1,17 @@
-/* Graphit UI. Quiet paper/ink tones from the mono palette so the charts stay the focus. */
+/* Graphit UI. Cool, quiet greys so the charts stay the focus. */
 :root {
-  --paper: #F0EFEB;
-  --panel: #F7F6F3;
+  --paper: #EEF1F6;
+  --panel: #F7F9FC;
   --raise: #FFFFFF;
-  --ink: #1C1C1A;
-  --ink-2: #4A4944;
-  --muted: #6A6963;
-  --faint: #8F8E88;
-  --line: #DEDDD6;
-  --line-2: #CFCEC7;
-  --stage: #E7E6E1;
-  --hover: rgba(28, 28, 26, 0.06);
-  --sel: rgba(28, 28, 26, 0.1);
+  --ink: #141824;
+  --ink-2: #3E465A;
+  --muted: #5C6579;
+  --faint: #8790A3;
+  --line: #DCE0E9;
+  --line-2: #C9CFDC;
+  --stage: #E3E7EF;
+  --hover: rgba(20, 24, 36, 0.06);
+  --sel: rgba(20, 24, 36, 0.1);
   --warn-bg: #F6EDD9;
   --warn-ink: #5E4106;
   --err-bg: #F8E4E0;
@@ -24,16 +24,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-ui='light']) {
-    --paper: #161615; --panel: #1C1C1A; --raise: #262624; --ink: #F0EFEB; --ink-2: #DCDAD2; --muted: #A6A59E;
-    --faint: #7C7A72; --line: #2E2D29; --line-2: #3D3C37; --stage: #0F0F0E; --hover: rgba(240, 239, 235, 0.06);
-    --sel: rgba(240, 239, 235, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
+    --paper: #10131C; --panel: #171B27; --raise: #222736; --ink: #EEF1F6; --ink-2: #D4DAE6; --muted: #9DA6BA;
+    --faint: #737D93; --line: #2A3040; --line-2: #3A4256; --stage: #0A0C13; --hover: rgba(238, 241, 246, 0.06);
+    --sel: rgba(238, 241, 246, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
     --ok-ink: #8FD19E; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.45); color-scheme: dark;
   }
 }
 :root[data-ui='dark'] {
-  --paper: #161615; --panel: #1C1C1A; --raise: #262624; --ink: #F0EFEB; --ink-2: #DCDAD2; --muted: #A6A59E;
-  --faint: #7C7A72; --line: #2E2D29; --line-2: #3D3C37; --stage: #0F0F0E; --hover: rgba(240, 239, 235, 0.06);
-  --sel: rgba(240, 239, 235, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
+  --paper: #10131C; --panel: #171B27; --raise: #222736; --ink: #EEF1F6; --ink-2: #D4DAE6; --muted: #9DA6BA;
+  --faint: #737D93; --line: #2A3040; --line-2: #3A4256; --stage: #0A0C13; --hover: rgba(238, 241, 246, 0.06);
+  --sel: rgba(238, 241, 246, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
   --ok-ink: #8FD19E; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.45); color-scheme: dark;
 }
 

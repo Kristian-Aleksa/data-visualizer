@@ -40,17 +40,30 @@ const fontsource = (family, pkg, weights) => ({
   },
 });
 
+const STYLE = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' };
+/** A family copied into public/fonts by scripts/import-fonts.py. Without an italic, italic text is upright. */
+const bundled = (family, slug, name, weights, italic = false) => ({
+  family,
+  slug,
+  file: (face) => join('public/fonts', slug, 'ttf', `${name}-${face === '400i' && italic ? 'Italic' : STYLE[weightFor(weights, face)]}.ttf`),
+});
+
 const FAMILIES = [
   {
     family: 'Inter',
     slug: 'inter',
     file: (face) => join('public/fonts/inter/ttf', { 400: 'Inter-Regular', 500: 'Inter-Medium', 600: 'Inter-SemiBold', 700: 'Inter-Bold', 800: 'Inter-ExtraBold', '400i': 'Inter-Italic' }[face] + '.ttf'),
   },
-  {
-    family: 'Aeonik',
-    slug: 'aeonik',
-    file: (face) => join('public/fonts/aeonik/ttf', { 400: 'Aeonik-Regular', 500: 'Aeonik-Medium', 600: 'Aeonik-Bold', 700: 'Aeonik-Bold', 800: 'Aeonik-Black', '400i': 'Aeonik-RegularItalic' }[face] + '.ttf'),
-  },
+  bundled('Allo', 'allo', 'Allo', [400, 500, 600, 700, 800]),
+  bundled('Google Sans Flex', 'google-sans-flex', 'GoogleSansFlex', [400, 500, 600, 700, 800]),
+  bundled('Katagami Sans', 'katagami-sans', 'KatagamiSans', [400, 500, 600, 700, 800], true),
+  bundled('Stack Sans Text', 'stack-sans-text', 'StackSansText', [400, 500, 600, 700]),
+  bundled('Stack Sans Headline', 'stack-sans-headline', 'StackSansHeadline', [400, 500, 600, 700]),
+  bundled('Stack Sans Notch', 'stack-sans-notch', 'StackSansNotch', [400, 500, 600, 700]),
+  bundled('Geist Serif', 'geist-serif', 'GeistSerif', [400]),
+  bundled('Paper Mono', 'paper-mono', 'PaperMono', [400, 500, 600, 700, 800]),
+  bundled('Sixrow', 'sixrow', 'Sixrow', [400, 500, 600, 700, 800], true),
+  fontsource('Geist', 'geist', [400, 500, 600, 700, 800]),
   fontsource('Roboto', 'roboto', [400, 500, 600, 700, 800]),
   fontsource('Fira Sans', 'fira-sans', [400, 500, 600, 700, 800]),
   fontsource('Montserrat', 'montserrat', [400, 500, 600, 700, 800]),

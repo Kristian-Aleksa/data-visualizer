@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { paletteName, track, trackOnce } from '../analytics';
 import { CHARTS, getChart } from '../charts/registry';
 import { APP_NAME } from '../config';
-import { frameColors } from '../core/frame';
+import { cardColor } from '../core/frame';
 import { PRESET_ORDER } from '../core/theme';
 import type { Primitive } from '../core/types';
 import { decodeState, encodeState, parseSettingsFile } from '../state/share';
@@ -265,7 +265,7 @@ export default function Editor() {
 
       <aside className="panel right" aria-label="Output">
         <Section title="Artboard" count={`${scene.width} × ${scene.height}`}>
-          <SchemaFields fields={fields('artboard')} settings={settings} data={model.data} onChange={onChange} fallbacks={{ bgColor: frameColors(def, model.theme).bg }} />
+          <SchemaFields fields={fields('artboard')} settings={settings} data={model.data} onChange={onChange} fallbacks={{ bgColor: cardColor(def, model.theme) }} />
         </Section>
         <Section title="Export">
           <ExportPanel ref={exportRef} model={model} progress={() => previewRef.current?.progress() ?? 1} onOpenSettings={() => fileRef.current?.click()} />

@@ -46,7 +46,7 @@ interface State {
   setUiTheme(t: UiTheme): void;
 }
 
-const PREFIX = 'cs:v1:';
+const PREFIX = 'graphit-original:v1:';
 const EMPTY: Doc = { settings: {} };
 const MAX_HISTORY = 120;
 
@@ -105,7 +105,7 @@ export const useStore = create<State>((set, get) => {
     docs: loadDocs(),
     hist: {},
     palettes: read<CustomPalette[]>('palettes', []),
-    galleryTheme: read<string>('galleryTheme', 'mono'),
+    galleryTheme: read<string>('galleryTheme', 'graphite'),
     uiTheme: read<UiTheme>('uiTheme', 'system'),
     doc: (id) => get().docs[id] ?? EMPTY,
     setSetting(id, key, value, coalesceKey) {
@@ -159,7 +159,7 @@ export const useStore = create<State>((set, get) => {
       const palettes = get().palettes.filter((x) => x.id !== paletteId);
       set({ palettes });
       write('palettes', palettes);
-      if (get().galleryTheme === `custom:${paletteId}`) get().setGalleryTheme('mono');
+      if (get().galleryTheme === `custom:${paletteId}`) get().setGalleryTheme('graphite');
     },
     setGalleryTheme(themeId) {
       set({ galleryTheme: themeId });

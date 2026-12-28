@@ -50,7 +50,7 @@ export function commonFields(sup: Supports, text: CommonDefaults): Field[] {
   if (sup.caption) {
     f.push(
       { key: 'showCaption', label: 'Show chart caption', group: 'text', type: 'boolean', default: true },
-      { key: 'caption', label: 'Caption', group: 'text', type: 'text', default: '', placeholder: 'Automatic', help: 'The small key inside the chart. Leave empty for the automatic text.', when: (s) => s.showCaption !== false },
+      { key: 'caption', label: 'Caption', group: 'text', type: 'text', default: '', placeholder: 'Automatic', help: 'The reading note under the chart. Leave empty for the automatic text.', when: (s) => s.showCaption !== false },
     );
   }
   if (sup.dataLabels) f.push({ key: 'dataLabels', label: 'Data labels', group: 'text', section: 'Labels', type: 'boolean', default: true });
@@ -104,9 +104,9 @@ export function commonFields(sup: Supports, text: CommonDefaults): Field[] {
     { key: 'artboard', label: 'Size', group: 'artboard', type: 'select', options: ARTBOARD_PRESETS.map(({ value, label }) => ({ value, label })), default: 'original' },
     { key: 'width', label: 'Width', group: 'artboard', type: 'number', min: 200, max: 4000, step: 1, unit: 'px', default: 1200, when: (s) => s.artboard === 'custom' },
     { key: 'height', label: 'Height', group: 'artboard', type: 'number', min: 200, max: 4000, step: 1, unit: 'px', default: 800, when: (s) => s.artboard === 'custom' },
-    { key: 'padding', label: 'Padding', group: 'artboard', type: 'number', min: 0, max: 160, step: 1, unit: 'px', default: 28 },
+    { key: 'padding', label: 'Padding', group: 'artboard', type: 'number', min: 0, max: 160, step: 1, unit: 'px', default: 30 },
     { key: 'background', label: 'Background', group: 'artboard', type: 'select', options: [{ value: 'fill', label: 'Filled' }, { value: 'transparent', label: 'Transparent' }], default: 'fill' },
-    { key: 'cornerRadius', label: 'Corner radius', group: 'artboard', type: 'number', min: 0, max: 120, step: 1, unit: 'px', default: 24, help: 'Rounds the corners of the filled background (24 px by default; 0 for square).', when: (s) => s.background !== 'transparent' },
+    { key: 'cornerRadius', label: 'Corner radius', group: 'artboard', type: 'number', min: 0, max: 120, step: 1, unit: 'px', default: 16, help: 'Rounds the corners of the filled background (16 px by default; 0 for square).', when: (s) => s.background !== 'transparent' },
     { key: 'bgColor', label: 'Background colour', group: 'artboard', type: 'color', default: '', when: (s) => s.background !== 'transparent' },
   );
   return f;

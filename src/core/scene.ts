@@ -10,7 +10,7 @@ import { formatNumber, numberFormatFrom } from './format';
 import { buildFrame, layoutFrame, type FrameLayout } from './frame';
 import { sanitizeSettings } from './settings';
 import { selectTextFont } from './text/metrics';
-import type { Theme } from './theme';
+import { BOLD_LINE_SCALE, toneOf, type Theme } from './theme';
 import type { ChartData, Issue, Settings } from './types';
 import { txt, type VNode } from './vnode';
 
@@ -75,13 +75,13 @@ function sceneFor(def: ChartDef, input: SceneInput, settings: Settings, time: nu
   const issues = [...extra.filter((i) => i.fatal), ...v.issues, ...extra.filter((i) => !i.fatal)];
   const fatal = v.fatal || extra.some((i) => i.fatal);
   const layout = layoutFrame(def, settings);
-  const { root, body, colors } = buildFrame(def, settings, theme, layout);
+  const { root, body } = buildFrame(def, settings, theme, layout);
 
   const stagger = Number(settings.animStagger ?? 100) / 100;
   const ease = easeByName(String(settings.animEasing ?? 'original'));
   const fmtSpec = numberFormatFrom(settings);
   const labelScale = Number(settings.labelSize ?? 100) / 100;
-  const boost = theme.inkBoost;
+  const c = toneOf(theme, def.card.dark);
   const ctx: DrawContext = {
     root: body,
     w: layout.body.w,
@@ -93,18 +93,19 @@ function sceneFor(def: ChartDef, input: SceneInput, settings: Settings, time: nu
     bool: (k) => settings[k] === true,
     str: (k) => String(settings[k] ?? ''),
     theme,
-    mono: theme.kind === 'mono',
+    c,
+    spot: theme.spotlight,
     time,
     stagger,
     ease,
     fs: (px) => Math.round(px * labelScale * 100) / 100,
     fmt: (n) => formatNumber(n, fmtSpec),
-    sw: (w) => (boost ? Math.round(w * boost.strokeScale * 100) / 100 : w),
+    sw: (w) => (theme.boldLines ? Math.round(w * BOLD_LINE_SCALE * 100) / 100 : w),
   };
 
   let failed = fatal;
   if (fatal) {
-    message(body, layout.body.w, layout.body.h, issues[0]?.message ?? 'This data can’t be drawn.', colors.sub);
+    message(body, layout.body.w, layout.body.h, issues[0]?.message ?? 'This data can’t be drawn.', c.soft);
   } else {
     try {
       def.draw(ctx);
@@ -113,7 +114,7 @@ function sceneFor(def: ChartDef, input: SceneInput, settings: Settings, time: nu
       body.children = [];
       const why = err instanceof Error ? err.message : String(err);
       issues.unshift({ message: `Couldn’t draw this chart with the current data (${why}).` });
-      message(body, layout.body.w, layout.body.h, 'Couldn’t draw this chart with the current data.', colors.sub);
+      message(body, layout.body.w, layout.body.h, 'Couldn’t draw this chart with the current data.', c.soft);
     }
   }
 

@@ -23,7 +23,7 @@ async function exportCode(page: Page, kind: 'snippet' | 'react' | 'js' | 'ts', i
     async ([k, chartId, f, settings]) => {
       const paths = ['/src/charts/registry.ts', '/src/core/theme.ts', '/src/export/code.ts'];
       const [reg, theme, code] = await Promise.all(paths.map((p) => import(/* @vite-ignore */ p)));
-      const c = { def: reg.getChart(chartId), data: undefined, settings, theme: theme.PRESETS.porcelain };
+      const c = { def: reg.getChart(chartId), data: undefined, settings, theme: theme.PRESETS.lagoon };
       if (k === 'snippet') return code.htmlSnippet(c, f);
       if (k === 'react') return code.reactExport(c, f, 'tsx');
       return code.jsModuleExport(c, f, k === 'ts' ? 'ts' : 'js');
@@ -45,12 +45,12 @@ svg *, circle, path, line, rect { stroke: red !important; fill: lime !important;
 
 test('HTML snippet works pasted twice into a hostile page, next to other charts', async ({ page, context }) => {
   await page.goto('/');
-  const b01 = await exportCode(page, 'snippet', 'B01', 'none', { title: 'First paste' });
-  const b01b = await exportCode(page, 'snippet', 'B01', 'none', { title: 'Second paste' });
-  const g01 = await exportCode(page, 'snippet', 'G01', 'embed');
+  const e01 = await exportCode(page, 'snippet', 'E01', 'none', { title: 'First paste' });
+  const e01b = await exportCode(page, 'snippet', 'E01', 'none', { title: 'Second paste' });
+  const h01 = await exportCode(page, 'snippet', 'H01', 'embed');
   const n01 = await exportCode(page, 'snippet', 'N01', 'none');
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${HOSTILE_CSS}</style></head><body>
-    <h1>Somebody's website</h1><p>Some text before.</p>${b01}<p>Between.</p>${g01}${b01b}<section>${n01}</section><p>After.</p></body></html>`;
+    <h1>Somebody's website</h1><p>Some text before.</p>${e01}<p>Between.</p>${h01}${e01b}<section>${n01}</section><p>After.</p></body></html>`;
   const file = test.info().outputPath('hostile.html');
   writeFileSync(file, html);
   const p = await context.newPage();
@@ -59,14 +59,14 @@ test('HTML snippet works pasted twice into a hostile page, next to other charts'
   await p.goto(pathToFileURL(file).href);
   await expect.poll(() => p.evaluate(() => document.querySelectorAll('[data-cs-ready]').length)).toBe(4);
   // Charts below the fold wait on their first frame and play once scrolled into view.
-  const marks = () => p.evaluate(() => document.querySelectorAll('[data-cs-chart]')[1].shadowRoot!.querySelectorAll('svg path').length);
+  const marks = () => p.evaluate(() => [...document.querySelectorAll('[data-cs-chart]')[1].shadowRoot!.querySelectorAll('svg path')].map((n) => n.getAttribute('d')).join());
   const waiting = await marks();
   for (let i = 0; i < 4; i++) {
     await p.evaluate((n) => document.querySelectorAll('[data-cs-chart]')[n].scrollIntoView({ block: 'center' }), i);
     await p.waitForTimeout(250);
   }
   await p.waitForTimeout(4000); // longest intro (the network settling) is 3.5 s
-  expect(await marks()).toBeGreaterThan(waiting);
+  expect(await marks()).not.toBe(waiting);
   await p.screenshot({ path: test.info().outputPath('hostile.png'), fullPage: true });
   const report = await p.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('[data-cs-chart]')].map((host) => {
@@ -94,7 +94,7 @@ test('HTML snippet works pasted twice into a hostile page, next to other charts'
       };
     }),
   );
-  expect(report.map((r) => r.chart)).toEqual(['b01', 'g01', 'b01', 'n01']);
+  expect(report.map((r) => r.chart)).toEqual(['e01', 'h01', 'e01', 'n01']);
   expect(report[0].title).toBe('First paste');
   expect(report[2].title).toBe('Second paste');
   for (const r of report) {
@@ -113,7 +113,7 @@ test('HTML snippet works pasted twice into a hostile page, next to other charts'
   expect(await p.evaluate(() => document.fonts.check('700 16px Inter'))).toBe(true);
   // tooltips work through the shadow root
   const target = await p.evaluate(() => {
-    const host = document.querySelector('[data-cs-chart="b01"]')!;
+    const host = document.querySelector('[data-cs-chart="e01"]')!;
     host.scrollIntoView({ block: 'center' });
     const mark = host.shadowRoot!.querySelector('[data-tip]')!;
     const r = mark.getBoundingClientRect();
@@ -129,7 +129,7 @@ test('HTML snippet works pasted twice into a hostile page, next to other charts'
 
 test('JavaScript module works as a custom element and through mountChart()', async ({ page, context }) => {
   await page.goto('/');
-  const mod = await exportCode(page, 'js', 'G01', 'none');
+  const mod = await exportCode(page, 'js', 'H01', 'none');
   expect(mod.startsWith('// ')).toBe(true);
   const p = await context.newPage();
   const errors = trackErrors(p);
@@ -139,7 +139,7 @@ test('JavaScript module works as a custom element and through mountChart()', asy
     return route.fulfill({
       contentType: 'text/html',
       body: `<!doctype html><html><head><style>${HOSTILE_CSS}</style></head><body>
-        <graphit-g01 id="tag"></graphit-g01>
+        <graphit-h01 id="tag"></graphit-h01>
         <div id="app"></div>
         <script type="module">
           import { mountChart } from './chart.js';
@@ -161,7 +161,7 @@ test('JavaScript module works as a custom element and through mountChart()', asy
 
 test('React component renders on the server (as in Next.js) without touching the DOM', async ({ page }) => {
   await page.goto('/');
-  for (const id of ['B01', 'G01', 'N01']) {
+  for (const id of ['E01', 'H01', 'N01']) {
     const tsx = await exportCode(page, 'react', id, 'google');
     const lines = tsx.split('\n');
     const firstCode = lines.find((l) => l.trim() && !l.trim().startsWith('//') && !l.trim().startsWith('/*'));
@@ -186,19 +186,19 @@ test('TypeScript exports pass a strict type check, used exactly as their comment
   const dir = join(process.cwd(), 'test-results', 'strict-ts');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'ForceGraphDenseChart.tsx'), await exportCode(page, 'react', 'N01', 'google'));
-  writeFileSync(join(dir, 'g01-chunky-bars.ts'), await exportCode(page, 'ts', 'G01', 'none'));
+  writeFileSync(join(dir, 'ConstellationsChart.tsx'), await exportCode(page, 'react', 'N01', 'google'));
+  writeFileSync(join(dir, 'h01-block-bars.ts'), await exportCode(page, 'ts', 'H01', 'none'));
   writeFileSync(
     join(dir, 'use.tsx'),
-    `import ForceGraphDenseChart from './ForceGraphDenseChart';
-import { mountChart, type ChartOptions } from './g01-chunky-bars';
+    `import ConstellationsChart from './ConstellationsChart';
+import { mountChart, type ChartOptions } from './h01-block-bars';
 
 // data kept in a variable first (no annotation), as people often do
 const myData = { nodes: [{ id: 'a', group: 'x', value: 1, type: 'hub' }, { id: 'b', group: 'x', value: 2 }], links: [{ source: 'a', target: 'b' }] };
-export const plain = <ForceGraphDenseChart />;
-export const fromVariable = <ForceGraphDenseChart data={myData} />;
+export const plain = <ConstellationsChart />;
+export const fromVariable = <ConstellationsChart data={myData} />;
 export const custom = (
-  <ForceGraphDenseChart
+  <ConstellationsChart
     data={{ nodes: [{ id: 'a', group: 'x', value: 1 }], links: [] }}
     settings={{ title: 'Mine', hubSize: 20, hubLabels: false }}
     autoplay={false}
@@ -266,9 +266,9 @@ test('dragging a node in a pasted network chart moves that node, not the whole n
 
 test('a pasted small force graph follows the pointer while a node is held', async ({ page, context }) => {
   await page.goto('/');
-  const g09 = await exportCode(page, 'snippet', 'G09', 'none');
+  const h09 = await exportCode(page, 'snippet', 'H09', 'none');
   const file = test.info().outputPath('small-network.html');
-  writeFileSync(file, `<!doctype html><html><body style="margin:0;padding:20px">${g09}</body></html>`);
+  writeFileSync(file, `<!doctype html><html><body style="margin:0;padding:20px">${h09}</body></html>`);
   const p = await context.newPage();
   const errors = trackErrors(p);
   await p.setViewportSize({ width: 1000, height: 700 });

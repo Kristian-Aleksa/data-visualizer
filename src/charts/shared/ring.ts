@@ -1,17 +1,27 @@
-// Nodes of different sizes placed round a circle: each node gets the arc its dot needs and the
-// rest of the circle is shared out equally, so big dots never crowd their neighbours. The first
-// node sits just after three o'clock and the order runs clockwise.
+// Graph data shared by the two ring networks and the hub network: names, weights, clean links.
+import { noise } from '../../core/rnd';
+import type { ChartData, Issue } from '../../core/types';
+import { N } from './kit';
 
-export function ringPositions(sizes: number[], R: number, cx: number, cy: number): [number, number][] {
-  const n = sizes.length;
-  if (!n) return [];
-  // the angle a dot of diameter d covers on the circle (a dot wider than the circle takes half of it)
-  const arcs = sizes.map((d) => (R > 0 && d < 2 * R ? 2 * Math.asin(d / 2 / R) : Math.PI));
-  const spare = (2 * Math.PI - arcs.reduce((a, b) => a + b, 0)) / n;
-  let start = 0;
-  return arcs.map((w) => {
-    const mid = start + (w + spare) / 2;
-    start += w + spare;
-    return [cx + R * Math.cos(mid), cy + R * Math.sin(mid)];
+export interface RingNode { id: string; group: string; value: number }
+export interface RingLink { s: number; t: number; w: number }
+
+export function readRing(data: ChartData): { nodes: RingNode[]; links: RingLink[]; issues: Issue[] } {
+  const nodes: RingNode[] = [], at = new Map<string, number>(), issues: Issue[] = [];
+  (data.nodes ?? []).forEach((r, row) => {
+    const id = String(r.id ?? '').trim();
+    if (at.has(id)) return issues.push({ table: 'nodes', row, column: 'id', message: `Nodes, row ${row + 1}: “${id}” is listed twice; the first one is used.` });
+    at.set(id, nodes.length);
+    return nodes.push({ id, group: String(r.group ?? '').trim(), value: Math.max(0, N(r.value)) });
   });
+  const links: RingLink[] = [];
+  (data.links ?? []).forEach((r, row) => {
+    const s = at.get(String(r.source ?? '').trim()), t = at.get(String(r.target ?? '').trim());
+    if (s === undefined || t === undefined) issues.push({ table: 'links', row, message: `Links, row ${row + 1}: “${s === undefined ? r.source : r.target}” isn’t in the Nodes table, so this link is left out.` });
+    else if (s !== t) links.push({ s, t, w: Math.max(0, N(r.weight)) });
+  });
+  return { nodes, links, issues };
 }
+
+/** Repeatable demo links between numbered nodes. */
+export const pick = (i: number, salt: number, n: number) => Math.floor(noise(i, salt) * n) % n;

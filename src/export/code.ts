@@ -78,19 +78,19 @@ function metaOf(c: CodeInput): Meta {
     w: sc.width,
     h: sc.height,
     title: String(sc.settings.title || c.def.name),
-    bg: c.def.card.dark ? c.theme.dark.cardBg : c.theme.bg,
+    bg: c.def.card.dark ? c.theme.dark.card : c.theme.light.card,
     slug: c.def.id.toLowerCase(),
     faces: usedFaces(sc.root),
     family: familyOf(sc.root),
   };
 }
 
-/** The Google Fonts stylesheet for a font, with the weights it has (none for Aeonik, which isn't there). */
+/** The Google Fonts stylesheet for a font, with the weights it has (none if it isn't there). */
 function googleUrl(family: FamilyName): string | null {
   const f = fontInfo(family);
   if (!f.google) return null;
-  const faces = [...f.weights.map((w) => `0,${w}`), '1,400'].join(';');
-  return `https://fonts.googleapis.com/css2?family=${f.name.replace(/ /g, '+')}:ital,wght@${faces}&display=swap`;
+  const faces = f.upright ? `wght@${f.weights.join(';')}` : `ital,wght@${[...f.weights.map((w) => `0,${w}`), '1,400'].join(';')}`;
+  return `https://fonts.googleapis.com/css2?family=${f.name.replace(/ /g, '+')}:${faces}&display=swap`;
 }
 
 /** JS statements that load the chart font once per page. */

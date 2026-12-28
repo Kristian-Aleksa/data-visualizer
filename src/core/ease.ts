@@ -1,4 +1,4 @@
-// Easing functions: CSS cubic-bezier (for the charts' CSS-style animations) and the named
+// Easing functions: CSS cubic-bezier (for the entrance effects) and the named
 // curves the charts and the "Easing" setting use.
 
 export type EaseFn = (p: number) => number;
@@ -58,11 +58,14 @@ export const bounceOut: EaseFn = (k) => {
   return g * (k - 2.625 / d) ** 2 + 0.984375;
 };
 
-/** The three timing functions the CSS-style animations use. */
-export const CSS_EASE = {
-  fade: cubicBezier(0.25, 0.1, 0.25, 1), // `ease`
-  pop: cubicBezier(0.2, 0.7, 0.3, 1.3), // slight overshoot
-  draw: cubicBezier(0.4, 0, 0.2, 1),
+/** How each entrance effect moves unless a mark or the Easing setting says otherwise. */
+export const EFFECT_EASE = {
+  fade: cubicBezier(0.3, 0, 0.3, 1),
+  pop: cubicBezier(0.25, 0.9, 0.35, 1.18), // a touch past full size, then back
+  draw: cubicBezier(0.55, 0, 0.15, 1),
+  rise: cubicBezier(0.16, 0.9, 0.24, 1),
+  reach: cubicBezier(0.16, 0.9, 0.24, 1),
+  settle: cubicBezier(0.16, 0.9, 0.24, 1),
 } as const;
 
 export const NAMED_EASE: Record<string, EaseFn> = {

@@ -4,8 +4,8 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /** Three charts, one per family style, tested in depth through the editor and every export. */
-const DEEP = ['B01', 'G01', 'N01'];
-const PRESETS = ['mono', 'porcelain', 'palm', 'wire'] as const;
+const DEEP = ['E01', 'H01', 'N01'];
+const PRESETS = ['graphite', 'lagoon', 'orchard', 'voltage'] as const;
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -30,17 +30,17 @@ async function inApp<T>(page: Page, fn: string, ...args: unknown[]): Promise<T> 
   ) as Promise<T>;
 }
 
-test('gallery lists all 65 charts and recolours with the palette switcher', async ({ page }) => {
+test('gallery lists all 73 charts and recolours with the palette switcher', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
-  await expect(page.locator('.g-card')).toHaveCount(65);
+  await expect(page.locator('.g-card')).toHaveCount(73);
   const thumb = page.locator('a.g-card').first().locator('svg');
   await expect(thumb).toBeVisible();
   const before = await thumb.innerHTML();
-  await page.getByRole('button', { name: 'Wire' }).click();
+  await page.getByRole('button', { name: 'Voltage' }).click();
   await expect.poll(async () => thumb.innerHTML()).not.toBe(before);
-  await page.getByRole('button', { name: 'Glance' }).click();
-  await expect(page.locator('.g-card')).toHaveCount(20);
+  await page.getByRole('button', { name: 'Headline' }).click();
+  await expect(page.locator('.g-card')).toHaveCount(22);
   expect(errors).toEqual([]);
 });
 
@@ -96,7 +96,7 @@ for (const id of DEEP) {
       await page.goto('/');
       const html = await inApp<string>(
         page,
-        `async ({ reg, theme, code }, id) => code.htmlPage({ def: reg.getChart(id), data: undefined, settings: { title: 'Exported title' }, theme: theme.PRESETS.palm }, 'embed')`,
+        `async ({ reg, theme, code }, id) => code.htmlPage({ def: reg.getChart(id), data: undefined, settings: { title: 'Exported title' }, theme: theme.PRESETS.orchard }, 'embed')`,
         id,
       );
       expect(html.startsWith('<!--')).toBe(true);
@@ -114,7 +114,7 @@ for (const id of DEEP) {
 
     test('React export is valid TSX and says where it was made', async ({ page }) => {
       await page.goto('/');
-      const tsx = await inApp<string>(page, `async ({ reg, theme, code }, id) => code.reactExport({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.mono }, 'google', 'tsx')`, id);
+      const tsx = await inApp<string>(page, `async ({ reg, theme, code }, id) => code.reactExport({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.graphite }, 'google', 'tsx')`, id);
       expect(tsx.startsWith('// ')).toBe(true);
       expect(tsx).toContain('// Made with Graphit.');
       expect(tsx).not.toContain('polyform');
@@ -129,7 +129,7 @@ for (const id of DEEP) {
         page,
         `async ({ reg, share }, id) => {
           const def = reg.getChart(id);
-          const doc = { settings: { title: 'Shared title', animEnabled: false }, themeId: 'porcelain' };
+          const doc = { settings: { title: 'Shared title', animEnabled: false }, themeId: 'lagoon' };
           const json = share.settingsFile(id, def.name, doc, def.defaultData, { ...def.defaultSettings, ...doc.settings });
           return { hash: share.encodeState(id, doc), json, back: share.parseSettingsFile(json) };
         }`,
@@ -170,11 +170,11 @@ for (const id of DEEP) {
       await page.keyboard.press('Control+Shift+z');
       await expect(title).toHaveValue('Changed');
       await page.keyboard.press('4');
-      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Wire');
+      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Voltage');
       // typing in a box must not trigger shortcuts
       await title.fill('');
       await title.type('R1');
-      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Wire');
+      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Voltage');
       await page.getByRole('button', { name: 'Reset to defaults' }).click();
     });
   });
@@ -199,14 +199,14 @@ test.describe('N01 network interactions', () => {
     const hot = await page.evaluate(() => {
       const s = document.querySelector('.artboard svg')!;
       return {
-        nodes: s.querySelectorAll('circle.cs-node.cs-hot').length,
-        links: s.querySelectorAll('.cs-link.cs-hot').length,
-        label: s.querySelectorAll('.cs-hover-label.cs-hot').length,
+        nodes: s.querySelectorAll('circle[data-cs-node].cs-hot').length,
+        links: s.querySelectorAll('[data-cs-link].cs-hot').length,
+        label: [...s.querySelectorAll('[data-cs-label].cs-hot:not(.cs-hover-label)')].length,
       };
     });
     expect(hot.nodes).toBeGreaterThan(5); // a hub and its services
     expect(hot.links).toBeGreaterThan(4);
-    expect(hot.label).toBe(1);
+    expect(hot.label).toBe(4); // its own name and those of the three clubs it is tied to
     await page.mouse.move(5, 5);
     await expect(svg).not.toHaveClass(/cs-focus/);
     expect(errors).toEqual([]);
@@ -259,58 +259,34 @@ test.describe('N01 network interactions', () => {
   });
 });
 
-test('Aeonik: the font loads, outlines in SVG exports and is embedded in code exports', async ({ page }) => {
+test('every font loads, outlines in SVG exports, and links to Google Fonts or embeds in code exports', async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto('/chart/b01');
-  await page.getByLabel('Font', { exact: true }).selectOption('Aeonik');
-  await expect(page.locator('.artboard svg').first()).toHaveAttribute('font-family', /^'Aeonik'/);
-  await expect.poll(() => page.evaluate(() => document.fonts.load('700 16px Aeonik').then((f) => f.length))).toBeGreaterThan(0);
-  const out = await inApp<{ texts: number; paths: number; google: boolean; embedded: boolean }>(
-    page,
-    `async ({ reg, theme, svg, code }, id) => {
-      const def = reg.getChart(id);
-      const input = { theme: theme.PRESETS.mono, settings: { fontFamily: 'Aeonik' } };
-      const markup = await svg.exportSvg(def, input, { frame: 'final', progress: 1, background: 'fill', text: 'outlined' });
-      const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
-      const snippet = await code.htmlSnippet({ def, data: undefined, settings: { fontFamily: 'Aeonik' }, theme: theme.PRESETS.mono }, 'google');
-      return { texts: doc.querySelectorAll('text').length, paths: doc.querySelectorAll('path').length,
-        google: snippet.includes('fonts.googleapis.com'), embedded: snippet.includes("font-family:'Aeonik'") && snippet.includes('addTextFont("Aeonik"') };
-    }`,
-    'B01',
-  );
-  expect(out.texts).toBe(0);
-  expect(out.paths).toBeGreaterThan(5);
-  // Aeonik isn't on Google Fonts: asking for Google embeds the files instead
-  expect(out.google).toBe(false);
-  expect(out.embedded).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('the open-source fonts load, outline in SVG exports and link to Google Fonts in code exports', async ({ page }) => {
-  const errors = trackErrors(page);
-  await page.goto('/chart/b01');
-  for (const family of ['Roboto', 'Fira Sans', 'Montserrat', 'IBM Plex Serif', 'PT Serif', 'JetBrains Mono', 'Cascadia Mono']) {
+  await page.goto('/chart/e01');
+  const embedded = ['Allo', 'Katagami Sans', 'Geist Serif', 'Paper Mono', 'Sixrow']; // not on Google Fonts
+  for (const family of ['Geist', 'Google Sans Flex', 'Stack Sans Text', 'Stack Sans Headline', 'Stack Sans Notch', 'Roboto', 'Fira Sans', 'Montserrat', 'IBM Plex Serif', 'PT Serif', 'JetBrains Mono', 'Cascadia Mono', ...embedded]) {
     await page.getByLabel('Font', { exact: true }).selectOption(family);
     await expect(page.locator('.artboard svg').first()).toHaveAttribute('font-family', new RegExp(`^'${family}'`));
     await expect.poll(() => page.evaluate((f) => document.fonts.load(`700 16px '${f}'`).then((l) => l.length), family), family).toBeGreaterThan(0);
-    const out = await inApp<{ texts: number; paths: number; google: boolean; widths: boolean }>(
+    const out = await inApp<{ texts: number; paths: number; google: boolean; embedded: boolean; widths: boolean }>(
       page,
       `async ({ reg, theme, svg, code }, id, family) => {
         const def = reg.getChart(id);
-        const input = { theme: theme.PRESETS.mono, settings: { fontFamily: family } };
+        const input = { theme: theme.PRESETS.graphite, settings: { fontFamily: family } };
         const markup = await svg.exportSvg(def, input, { frame: 'final', progress: 1, background: 'fill', text: 'outlined' });
         const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
-        const snippet = await code.htmlSnippet({ def, data: undefined, settings: { fontFamily: family }, theme: theme.PRESETS.mono }, 'google');
+        const snippet = await code.htmlSnippet({ def, data: undefined, settings: { fontFamily: family }, theme: theme.PRESETS.graphite }, 'google');
         return { texts: doc.querySelectorAll('text').length, paths: doc.querySelectorAll('path').length,
           google: snippet.includes('fonts.googleapis.com/css2?family=' + family.replace(/ /g, '+')),
+          embedded: snippet.includes("font-family:'" + family + "'") && snippet.includes('font/woff2;base64'),
           widths: snippet.includes('addTextFont(' + JSON.stringify(family)) };
       }`,
-      'B01',
+      'E01',
       family,
     );
     expect(out.texts, family).toBe(0);
     expect(out.paths, family).toBeGreaterThan(5);
-    expect(out.google, family).toBe(true);
+    expect(out.google, family).toBe(!embedded.includes(family));
+    expect(out.embedded, family).toBe(embedded.includes(family));
     expect(out.widths, family).toBe(true);
   }
   expect(errors).toEqual([]);
@@ -319,12 +295,12 @@ test('the open-source fonts load, outline in SVG exports and link to Google Font
 test('video export writes real MP4 and WebM files with the requested settings', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('/');
-  for (const [id, format, fps, scale] of [['B01', 'mp4', 30, 1], ['G01', 'mp4', 60, 1], ['G01', 'webm', 30, 2]] as const) {
+  for (const [id, format, fps, scale] of [['E01', 'mp4', 30, 1], ['H01', 'mp4', 60, 1], ['H01', 'webm', 30, 2]] as const) {
     const r = await inApp<{ probe: { duration: number; width: number; height: number; fps: number; codec: string }; expect: { seconds: number; width: number; height: number } }>(
       page,
       `async ({ reg, theme, video }, id, format, fps, scale) => {
         const def = reg.getChart(id);
-        const res = await video.exportVideo(def, { theme: theme.PRESETS.wire }, { scale, fps, duration: 0, hold: 0.5, loops: 1, background: '', format }, () => {});
+        const res = await video.exportVideo(def, { theme: theme.PRESETS.voltage }, { scale, fps, duration: 0, hold: 0.5, loops: 1, background: '', format }, () => {});
         const probe = await video.probeVideo(res.blob);
         return { probe, expect: { seconds: res.seconds, width: res.width, height: res.height } };
       }`,

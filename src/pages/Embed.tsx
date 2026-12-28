@@ -22,7 +22,7 @@ export default function Embed() {
   const state = useMemo(() => decodeState(hash), [hash]);
   const input = useMemo(() => {
     const doc = state?.doc ?? { settings: {} };
-    const theme = state?.palette && doc.themeId?.startsWith('custom:') ? themeFromPalette(state.palette) : resolveTheme(doc.themeId ?? 'mono', []);
+    const theme = state?.palette && doc.themeId?.startsWith('custom:') ? themeFromPalette(state.palette) : resolveTheme(doc.themeId ?? 'graphite', []);
     return { data: doc.data, settings: doc.settings, theme };
   }, [state]);
 

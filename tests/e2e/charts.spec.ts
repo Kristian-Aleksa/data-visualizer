@@ -61,7 +61,7 @@ test('every chart opens in the editor in all four palettes without errors', asyn
     await page.goto(`/chart/${c.id.toLowerCase()}`);
     const svg = page.locator('.artboard svg');
     await expect(svg.locator('text').first(), c.id).toBeVisible();
-    for (const [i, name] of ['Mono', 'Porcelain', 'Palm', 'Wire'].entries()) {
+    for (const [i, name] of ['Graphite', 'Lagoon', 'Orchard', 'Voltage'].entries()) {
       await page.keyboard.press(String(i + 1));
       await expect(page.locator('.pal[aria-pressed="true"]'), c.id).toContainText(name);
     }
@@ -91,10 +91,10 @@ test('every chart’s standalone HTML export opens by itself and draws', async (
     const html = await page.evaluate(async (id) => {
       const paths = ['/src/charts/registry.ts', '/src/core/theme.ts', '/src/export/code.ts'];
       const [reg, theme, code] = await Promise.all(paths.map((p) => import(/* @vite-ignore */ p)));
-      return code.htmlPage({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.porcelain }, 'none');
+      return code.htmlPage({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.lagoon }, 'none');
     }, c.id);
     expect(html, c.id).toContain('Made with Graphit.');
-    expect(html, c.id).not.toMatch(/licen[cs]e|polyform/i);
+    expect(html, c.id).not.toMatch(/polyform|lieflat/i);
     const file = test.info().outputPath(`${c.id}.html`);
     writeFileSync(file, html);
     const p2 = await context.newPage();

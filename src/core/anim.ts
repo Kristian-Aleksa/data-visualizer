@@ -1,7 +1,7 @@
 // Turns each mark's animation spec into its state at time tau. This is what makes every
 // frame a pure function of t: the preview, the SVG export and each MP4 frame all call this.
 
-import type { EaseFn } from './ease';
+import { EFFECT_EASE, type EaseFn } from './ease';
 import { nodeBox, nodeLength } from './geom';
 import { walk, type VNode } from './vnode';
 
@@ -36,8 +36,11 @@ function progress(n: VNode, tau: number, t: Timing): number {
   const p = (tau - a.delay * t.stagger) / a.dur;
   if (p <= 0) return 0;
   if (p >= 1) return 1;
-  return (t.ease ?? a.ease)(p);
+  return (t.ease ?? a.ease ?? EFFECT_EASE[a.fx])(p);
 }
+
+/** The mark's own transform, applied inside the entrance's. */
+const own = (n: VNode) => (n.attrs.transform === undefined ? '' : ` ${n.attrs.transform}`);
 
 /** State of an animated node at natural time tau (seconds). null = its final, unanimated look. */
 export function evalAnim(n: VNode, tau: number, t: Timing): AnimState | null {
@@ -54,9 +57,22 @@ export function evalAnim(n: VNode, tau: number, t: Timing): AnimState | null {
     case 'pop': {
       const b = nodeBox(n);
       if (!b) return { opacity: e > 0 ? undefined : 0 };
-      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      const cx = a.ox ?? (b.x0 + b.x1) / 2, cy = a.oy ?? (b.y0 + b.y1) / 2;
       const s = Math.max(0, e);
-      return { transform: `translate(${r3(cx)} ${r3(cy)}) scale(${r3(s)}) translate(${r3(-cx)} ${r3(-cy)})` };
+      return { transform: `translate(${r3(cx)} ${r3(cy)}) scale(${r3(s)}) translate(${r3(-cx)} ${r3(-cy)})${own(n)}` };
+    }
+    case 'rise': {
+      const y = a.oy ?? nodeBox(n)?.y1 ?? 0;
+      return { transform: `translate(0 ${r3(y)}) scale(1 ${r3(Math.max(0, e))}) translate(0 ${r3(-y)})${own(n)}` };
+    }
+    case 'reach': {
+      const x = a.ox ?? nodeBox(n)?.x0 ?? 0;
+      return { transform: `translate(${r3(x)} 0) scale(${r3(Math.max(0, e))} 1) translate(${r3(-x)} 0)${own(n)}` };
+    }
+    case 'settle': {
+      const base = n.attrs.opacity === undefined ? 1 : Number(n.attrs.opacity);
+      const f = Math.min(1, Math.max(0, e));
+      return { opacity: r3(base * f), transform: `translate(${r3((a.ox ?? 0) * (1 - e))} ${r3((a.oy ?? -10) * (1 - e))})${own(n)}` };
     }
     case 'draw': {
       const len = nodeLength(n);

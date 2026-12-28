@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-const FAMILIES = ['basics', 'glance', 'editorial', 'maps', 'networks', 'extras'];
+const FAMILIES = ['essentials', 'headline', 'story', 'maps', 'networks', 'extras'];
 
 function chartFiles(root: string): Map<string, string> {
   const out = new Map<string, string>();

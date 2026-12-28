@@ -16,7 +16,7 @@
 //  data-cs-viewport        the group that zoom/pan transforms
 //  data-cs-drag            draggable marks (pointer events go to the chart's drag code)
 
-import type { Theme } from '../core/theme';
+import { toneOf, type Theme } from '../core/theme';
 
 export interface InteractOptions {
   tooltip: boolean;
@@ -96,10 +96,10 @@ const showTip = (tip: HTMLDivElement, on: boolean) => {
 
 export function attachInteractions(svg: SVGSVGElement, opts: InteractOptions): Interactions {
   ensureStyle(svg);
-  const t = opts.theme;
-  svg.style.setProperty('--cs-hl', opts.dark ? t.dark.hl : t.hero);
+  const c = toneOf(opts.theme, opts.dark);
+  svg.style.setProperty('--cs-hl', c.accent);
   // House style: ink box with paper text on light cards, the reverse on dark cards.
-  const tip = makeTip(opts.dark ? t.dark.text : t.text, opts.dark ? t.dark.cardBg : t.bg);
+  const tip = makeTip(c.ink, c.card);
   document.body.appendChild(tip);
 
   // ── hover highlight ──

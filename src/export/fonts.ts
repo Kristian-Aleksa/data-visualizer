@@ -4,6 +4,18 @@
 // the six faces the charts use to its own files (see weightFor in src/core/fonts.ts); the
 // packaged fonts use their Latin files, and other characters fall back to Inter.
 
+import geist400 from '@fontsource/geist/files/geist-latin-400-normal.woff2?url';
+import geist400W from '@fontsource/geist/files/geist-latin-400-normal.woff?url';
+import geist500 from '@fontsource/geist/files/geist-latin-500-normal.woff2?url';
+import geist500W from '@fontsource/geist/files/geist-latin-500-normal.woff?url';
+import geist600 from '@fontsource/geist/files/geist-latin-600-normal.woff2?url';
+import geist600W from '@fontsource/geist/files/geist-latin-600-normal.woff?url';
+import geist700 from '@fontsource/geist/files/geist-latin-700-normal.woff2?url';
+import geist700W from '@fontsource/geist/files/geist-latin-700-normal.woff?url';
+import geist800 from '@fontsource/geist/files/geist-latin-800-normal.woff2?url';
+import geist800W from '@fontsource/geist/files/geist-latin-800-normal.woff?url';
+import geist400i from '@fontsource/geist/files/geist-latin-400-italic.woff2?url';
+import geist400iW from '@fontsource/geist/files/geist-latin-400-italic.woff?url';
 import roboto400 from '@fontsource/roboto/files/roboto-latin-400-normal.woff2?url';
 import roboto400W from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import roboto500 from '@fontsource/roboto/files/roboto-latin-500-normal.woff2?url';
@@ -78,7 +90,7 @@ import cascadiaMono700 from '@fontsource/cascadia-mono/files/cascadia-mono-latin
 import cascadiaMono700W from '@fontsource/cascadia-mono/files/cascadia-mono-latin-700-normal.woff?url';
 import cascadiaMono400i from '@fontsource/cascadia-mono/files/cascadia-mono-latin-400-italic.woff2?url';
 import cascadiaMono400iW from '@fontsource/cascadia-mono/files/cascadia-mono-latin-400-italic.woff?url';
-import { FACES, fontInfo, familyFromStack, type Face, type FamilyName } from '../core/fonts';
+import { FACES, fontInfo, familyFromStack, weightFor, type Face, type FamilyName } from '../core/fonts';
 import { walk, type VNode } from '../core/vnode';
 
 export type { Face, FamilyName } from '../core/fonts';
@@ -93,11 +105,32 @@ interface FaceFiles {
 const pkg = (woff2: string, woff: string): FaceFiles => ({ woff2, outline: woff });
 const local = (dir: string, names: Record<Face, string>) =>
   Object.fromEntries(FACES.map((f) => [f, { woff2: `${dir}/${names[f]}.woff2`, outline: `${dir}/ttf/${names[f]}.ttf` }])) as Record<Face, FaceFiles>;
+const STYLE: Record<number, string> = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' };
+/** A font copied into public/fonts by scripts/import-fonts.py: a face it lacks uses the nearest one it has. */
+const bundled = (family: FamilyName, file: string) => {
+  const f = fontInfo(family), dir = `/fonts/${family.toLowerCase().replace(/ /g, '-')}`;
+  return local(dir, Object.fromEntries(FACES.map((face) => [face, `${file}-${face === '400i' && !f.upright ? 'Italic' : STYLE[weightFor(f, face)]}`])) as Record<Face, string>);
+};
 
 const FILES: Record<FamilyName, Record<Face, FaceFiles>> = {
   Inter: local('/fonts/inter', { '400': 'Inter-Regular', '500': 'Inter-Medium', '600': 'Inter-SemiBold', '700': 'Inter-Bold', '800': 'Inter-ExtraBold', '400i': 'Inter-Italic' }),
-  // Aeonik has no semibold or extra bold: 600 uses Bold and 800 uses Black
-  Aeonik: local('/fonts/aeonik', { '400': 'Aeonik-Regular', '500': 'Aeonik-Medium', '600': 'Aeonik-Bold', '700': 'Aeonik-Bold', '800': 'Aeonik-Black', '400i': 'Aeonik-RegularItalic' }),
+  Allo: bundled('Allo', 'Allo'),
+  'Google Sans Flex': bundled('Google Sans Flex', 'GoogleSansFlex'),
+  'Katagami Sans': bundled('Katagami Sans', 'KatagamiSans'),
+  'Stack Sans Text': bundled('Stack Sans Text', 'StackSansText'),
+  'Stack Sans Headline': bundled('Stack Sans Headline', 'StackSansHeadline'),
+  'Stack Sans Notch': bundled('Stack Sans Notch', 'StackSansNotch'),
+  'Geist Serif': bundled('Geist Serif', 'GeistSerif'),
+  'Paper Mono': bundled('Paper Mono', 'PaperMono'),
+  Sixrow: bundled('Sixrow', 'Sixrow'),
+  'Geist': {
+    '400': pkg(geist400, geist400W),
+    '500': pkg(geist500, geist500W),
+    '600': pkg(geist600, geist600W),
+    '700': pkg(geist700, geist700W),
+    '800': pkg(geist800, geist800W),
+    '400i': pkg(geist400i, geist400iW),
+  },
   'Roboto': {
     '400': pkg(roboto400, roboto400W),
     '500': pkg(roboto500, roboto500W),

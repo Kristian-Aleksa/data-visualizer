@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { track } from '../analytics';
 import { fontInfo } from '../core/fonts';
-import { frameColors } from '../core/frame';
+import { cardColor } from '../core/frame';
 import type { Settings } from '../core/types';
 import { componentName, customTag, embedSnippet, embedUrl, htmlPage, htmlSnippet, jsModuleExport, reactExport, type FontMode } from '../export/code';
 import { exportSvg } from '../export/svg';
@@ -23,7 +23,7 @@ export interface ExportHandle {
 type Tab = 'svg' | 'video' | 'code';
 type CodeTab = 'html' | 'react' | 'js' | 'embed' | 'json';
 type FontKey = 'snippet' | 'page' | 'react' | 'js';
-/** Font choices for code exports; a font Google Fonts doesn't serve (Aeonik) can only be embedded. */
+/** Font choices for code exports; a font Google Fonts doesn't serve can only be embedded. */
 const fontOptions = (family: string): { value: FontMode; label: string; disabled?: boolean }[] => [
   fontInfo(family).google
     ? { value: 'google', label: `Load ${family} from Google Fonts` }
@@ -99,7 +99,7 @@ export const ExportPanel = forwardRef<ExportHandle, { model: ChartModel; progres
   const [duration, setDuration] = useState<number>(0);
   const [hold, setHold] = useState<number>(tl.hold);
   const [loops, setLoops] = useState(1);
-  const frameBg = frameColors(model.def, model.theme).bg;
+  const frameBg = cardColor(model.def, model.theme);
   const [bg, setBg] = useState('');
   const [format, setFormat] = useState<VideoFormat>('mp4');
   const [support, setSupport] = useState<VideoSupport | null>(null);
@@ -424,7 +424,7 @@ export function ShortcutList() {
     ['C', 'Copy SVG'],
     ['L', 'Copy share link'],
     ['[  ]', 'Previous / next chart'],
-    ['1 – 4', 'Mono · Porcelain · Palm · Wire'],
+    ['1 – 4', 'Graphite · Lagoon · Orchard · Voltage'],
     ['F', 'Fit to screen'],
     ['+  −', 'Zoom in / out'],
     ['I', 'Interactive preview on/off'],

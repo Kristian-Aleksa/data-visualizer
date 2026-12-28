@@ -1,0 +1,2716 @@
+[
+{
+"was": "B01",
+"now": "E01",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"autoFit",
+"barSpacing",
+"dotEvery",
+"highlight",
+"labelGap",
+"measure",
+"opacityJitter",
+"rungLength",
+"rungStep",
+"rungWidth",
+"shadeByRank",
+"sort",
+"unitPrefix",
+"unitSuffix",
+"unitValue",
+"widthJitter"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B02",
+"now": "E02",
+"tables": {
+"rows": [
+"date",
+"value"
+]
+},
+"options": [
+"daySpacing",
+"dotRadius",
+"fillWidth",
+"floorHeight",
+"hollowWeekends",
+"lineWidth",
+"measure",
+"peakCount",
+"peakGap",
+"peakHeight",
+"peakLabelGap",
+"peakRadius",
+"showFloor"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"lines",
+"time"
+],
+"interactions": [
+"tooltip"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B03",
+"now": "E03",
+"tables": {
+"rows": [
+"date",
+"value"
+]
+},
+"options": [
+"daySpacing",
+"fillWidth",
+"hairWidth",
+"opacityJitter",
+"outlineWidth",
+"peakHeight",
+"peakLabelGap",
+"peakRadius",
+"peakWidth",
+"shade"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"lines",
+"time"
+],
+"interactions": [
+"tooltip"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B04",
+"now": "E04",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"centreCaption",
+"centreText",
+"dotEvery",
+"innerRadius",
+"labelDistance",
+"leaderStart",
+"measure",
+"startAngle",
+"tickJitter",
+"tickLength",
+"tickWidth",
+"ticks"
+],
+"supports": [
+"caption",
+"dataLabels"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B05",
+"now": "E05",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"autoFit",
+"dotEvery",
+"highlight",
+"labelColumn",
+"measure",
+"opacityJitter",
+"rowSpacing",
+"shadeByRank",
+"sort",
+"tickHeight",
+"tickJitter",
+"tickPitch",
+"tickWidth",
+"trackUnits",
+"unitName",
+"unitValue",
+"valueGap"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B06",
+"now": "E06",
+"tables": {
+"rows": [
+"label",
+"before",
+"after"
+]
+},
+"options": [
+"autoFit",
+"groupSpacing",
+"labelGap",
+"opacityJitter",
+"pairOffset",
+"rungLength",
+"rungStep",
+"rungWidth",
+"seriesAfter",
+"seriesBefore",
+"unitPrefix",
+"unitSuffix",
+"unitValue",
+"widthJitter"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B07",
+"now": "E07",
+"tables": {
+"rows": [
+"label",
+"seg1",
+"seg2",
+"seg3",
+"seg4"
+]
+},
+"options": [
+"autoFit",
+"columnSpacing",
+"labelGap",
+"opacityJitter",
+"rungLength",
+"rungStep",
+"rungWidth",
+"seg1Name",
+"seg2Name",
+"seg3Name",
+"seg4Name",
+"segLabelGap",
+"segmentGap",
+"unitPrefix",
+"unitSuffix",
+"unitValue",
+"widthJitter"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B08",
+"now": "E08",
+"tables": {
+"rows": [
+"label",
+"x",
+"y"
+]
+},
+"options": [
+"autoRange",
+"dotRadius",
+"floorTicks",
+"heroRadius",
+"majorEvery",
+"named",
+"plumbWidth",
+"xHigh",
+"xLow",
+"xMax",
+"xMin",
+"xName",
+"yMax",
+"yMin",
+"yName",
+"yWord"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"scatter"
+],
+"interactions": [
+"tooltip"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B09",
+"now": "E09",
+"tables": {
+"rows": [
+"label",
+"value",
+"type"
+]
+},
+"options": [
+"autoFit",
+"dash",
+"handoff",
+"highlightNet",
+"labelGap",
+"opacityJitter",
+"rungLength",
+"rungStep",
+"rungWidth",
+"stepSpacing",
+"unitPrefix",
+"unitSuffix",
+"unitValue",
+"widthJitter"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"flow"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B10",
+"now": "E10",
+"tables": {
+"rows": [
+"row",
+"column",
+"value"
+]
+},
+"options": [
+"autoFit",
+"baseRadius",
+"cellName",
+"columnLabelEvery",
+"highStep",
+"measure",
+"midStep",
+"peakRing",
+"pitchX",
+"pitchY",
+"quietRadius",
+"radiusScale",
+"ringGap"
+],
+"supports": [
+"caption",
+"categoryLabels"
+],
+"kinds": [
+"heatmap",
+"calendar"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B11",
+"now": "E11",
+"tables": {
+"rows": [
+"label",
+"value",
+"target"
+]
+},
+"options": [
+"beadSize",
+"blankJitter",
+"blankLength",
+"centreCaption",
+"inkedJitter",
+"inkedLength",
+"inkedWidth",
+"measure",
+"milestoneEvery",
+"radius",
+"shadeQuarters",
+"startAngle",
+"sweep",
+"ticks"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B12",
+"now": "E12",
+"tables": {
+"rows": [
+"label",
+"before",
+"after"
+]
+},
+"options": [
+"afterSize",
+"autoRange",
+"beadJitter",
+"beadSize",
+"beforeSize",
+"highWord",
+"labelColumn",
+"lowWord",
+"measure",
+"rowSpacing",
+"unitName",
+"unitValue",
+"xMax",
+"xMin"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B13",
+"now": "E13",
+"tables": {
+"rows": [
+"group",
+"label",
+"value"
+]
+},
+"options": [
+"bandHeight",
+"bandPadding",
+"bandSize",
+"groupBorder",
+"groupGap",
+"itemBorder",
+"itemGap",
+"itemLabelSize",
+"labelPadX",
+"labelPadY",
+"lineHeight",
+"measure",
+"showPercent",
+"sortByValue",
+"squareRatio",
+"valueUnit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"hierarchy",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B14",
+"now": "E14",
+"tables": {
+"bins": [
+"count"
+],
+"values": [
+"value"
+]
+},
+"options": [
+"autoFit",
+"axisUnit",
+"binCount",
+"binPitch",
+"binStart",
+"binUnitWord",
+"binWidth",
+"dataMode",
+"dotEvery",
+"edgeLabelEvery",
+"fillWidth",
+"measure",
+"medianPlace",
+"medianText",
+"opacityJitter",
+"rungLength",
+"rungMeaning",
+"rungStep",
+"rungWidth",
+"shadeByHeight",
+"showMedian",
+"unitValue",
+"widthJitter"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"distribution",
+"bars"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B15",
+"now": "E15",
+"tables": {
+"boxes": [
+"label",
+"min",
+"q1",
+"median",
+"q3",
+"max",
+"outliers"
+],
+"samples": [
+"group",
+"value"
+]
+},
+"options": [
+"autoRange",
+"axisUnit",
+"boxRadius",
+"boxSpacing",
+"boxWidth",
+"capWidth",
+"dataMode",
+"gridStep",
+"highlightSlowest",
+"measure",
+"outlierJitter",
+"outlierRadius",
+"shadeBy",
+"yMax"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"distribution"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B16",
+"now": "E16",
+"tables": {
+"rows": [
+"period",
+"series",
+"value"
+]
+},
+"options": [
+"labelEvery",
+"labelMargin",
+"measure",
+"measureShort",
+"periodWord",
+"seam",
+"smoothBoth",
+"thickness"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"lines",
+"time",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "B17",
+"now": "E17",
+"tables": {
+"rows": [
+"label",
+"open",
+"high",
+"low",
+"close"
+]
+},
+"options": [
+"bodyRadius",
+"bodyWidth",
+"fillWidth",
+"gridLines",
+"labelExtremes",
+"minBody",
+"pitch",
+"tickEvery",
+"upStyle",
+"wickWidth"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "G01",
+"now": "H01",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"axisSize",
+"barWidth",
+"colorBy",
+"headroom",
+"labelGap",
+"measure",
+"radius",
+"sort",
+"valueSize"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"ranking"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G02",
+"now": "H02",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"cell",
+"columns",
+"dotRadius",
+"dots",
+"legendGap",
+"legendX",
+"strongRows"
+],
+"supports": [
+"dataLabels",
+"tooltip"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "G03",
+"now": "H03",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"icon",
+"iconGap",
+"iconHeight",
+"iconWidth",
+"measure",
+"rowDelay",
+"showTrack",
+"trackIcons",
+"unitValue"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G04",
+"now": "H04",
+"tables": {
+"nodes": [
+"id",
+"value"
+],
+"links": [
+"source",
+"target",
+"weight"
+]
+},
+"options": [
+"curve",
+"labelDistance",
+"linkOpacity",
+"linkScale",
+"margin",
+"nodeScale",
+"tier1",
+"tier2",
+"unit"
+],
+"supports": [
+"dataLabels"
+],
+"kinds": [
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": true,
+"responsive": true
+},
+{
+"was": "G05",
+"now": "H05",
+"tables": {
+"rows": [
+"name",
+"parent"
+]
+},
+"options": [
+"curve",
+"dotSize",
+"groupGap",
+"labelDistance",
+"lineWidth",
+"marginBottom",
+"marginLeft",
+"marginRight",
+"marginTop",
+"nodeLabelSize",
+"rootLabelSize"
+],
+"supports": [
+"dataLabels"
+],
+"kinds": [
+"hierarchy"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G06",
+"now": "H06",
+"tables": {
+"rows": [
+"label",
+"top",
+"bottom"
+]
+},
+"options": [
+"areaStrength",
+"barRadius",
+"barWidth",
+"bottomName",
+"bottomStart",
+"dayPrefix",
+"labelEvery",
+"lineWidth",
+"smooth",
+"topHeight",
+"topMax",
+"topName",
+"topPrefix",
+"topSuffix"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"lines",
+"bars",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G07",
+"now": "H07",
+"tables": {
+"rows": [
+"name",
+"x",
+"y",
+"value"
+]
+},
+"options": [
+"autoBarMax",
+"autoRange",
+"axisNameSize",
+"axisTextSize",
+"barGap",
+"barGridBottom",
+"barMax",
+"barRadius",
+"categoryTextSize",
+"dotOpacity",
+"dotScale",
+"gridBottom",
+"gridLeft",
+"gridRight",
+"gridTop",
+"innerRadius",
+"interval",
+"labelGap",
+"labelRotate",
+"lineLength1",
+"lineLength2",
+"morphTime",
+"outerRadius",
+"pointLabelDistance",
+"pointLabelSize",
+"sliceBorder",
+"sliceLabelSize",
+"sliceRounding",
+"stillView",
+"xMax",
+"xMin",
+"xName",
+"yMax",
+"yMin",
+"yName"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"scatter",
+"bars",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G08",
+"now": "H08",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"axisSize",
+"barThickness",
+"endRadius",
+"labelColumn",
+"labelDistance",
+"measure",
+"rightMargin",
+"sort",
+"splitNumber",
+"valueSize",
+"zeroDashed",
+"zeroWidth"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid",
+"hover"
+],
+"kinds": [
+"bars",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G09",
+"now": "H09",
+"tables": {
+"nodes": [
+"id",
+"value",
+"type",
+"x",
+"y"
+],
+"links": [
+"source",
+"target",
+"weight"
+]
+},
+"options": [
+"autoFit",
+"brightFrom",
+"clearPositions",
+"dotBase",
+"dotPerUnit",
+"friction",
+"gravity",
+"hubLabelSize",
+"labelDistance",
+"linkLength",
+"margin",
+"nodeLabelSize",
+"repulsion",
+"seed",
+"sideOpacity",
+"sidePerUnit",
+"spokeMin",
+"spokeOpacity",
+"spokePerUnit",
+"ticks",
+"unit"
+],
+"supports": [
+"dataLabels",
+"drag"
+],
+"kinds": [
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight",
+"drag"
+],
+"self": "self",
+"dark": true,
+"responsive": true
+},
+{
+"was": "G10",
+"now": "H10",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"barGap",
+"colorBy",
+"labelEvery",
+"measure",
+"radius",
+"splitNumber",
+"springTime",
+"waveDelay"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"bars"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G11",
+"now": "H11",
+"tables": {
+"rows": [
+"label",
+"share",
+"depth"
+]
+},
+"options": [
+"depthMax",
+"depthName",
+"depthUnit",
+"innerRadius",
+"labelDistance",
+"outerRadius",
+"ringEvery",
+"shareName",
+"sliceDelay",
+"sliceGap",
+"sliceRounding"
+],
+"supports": [
+"dataLabels"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G12",
+"now": "H12",
+"tables": {
+"rows": [
+"row",
+"column",
+"value"
+]
+},
+"options": [
+"axisRoom",
+"dotOpacity",
+"dotScale",
+"labelColumn",
+"labelEvery",
+"measure",
+"quietRows",
+"rowDelay",
+"rowGap"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"hover"
+],
+"kinds": [
+"heatmap",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G13",
+"now": "H13",
+"tables": {
+"rows": [
+"group",
+"value"
+]
+},
+"options": [
+"axisTitle",
+"dotOpacity",
+"dotSize",
+"jitter",
+"labelColumn",
+"measure",
+"rowDelay",
+"splitNumber"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"distribution",
+"scatter"
+],
+"interactions": [
+"tooltip"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G14",
+"now": "H14",
+"tables": {
+"rows": [
+"period",
+"item",
+"value"
+]
+},
+"options": [
+"barGap",
+"glide",
+"labelColumn",
+"perPeriod",
+"radius",
+"rightMargin",
+"rowsShown",
+"swap",
+"watermark",
+"watermarkSize"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"bars",
+"ranking",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G15",
+"now": "H15",
+"tables": {
+"rows": [
+"value"
+]
+},
+"options": [
+"areaStrength",
+"autoRange",
+"badge",
+"every",
+"lineWidth",
+"measure",
+"slide",
+"smooth",
+"window",
+"yMax",
+"yMin"
+],
+"supports": [
+"dataLabels"
+],
+"kinds": [
+"lines",
+"time"
+],
+"interactions": [
+"tooltip"
+],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G16",
+"now": "H16",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"areaStrength",
+"counterCaption",
+"counterDecimals",
+"counterDivide",
+"counterPrefix",
+"counterSuffix",
+"drawTime",
+"headroom",
+"labelEvery",
+"lineWidth",
+"runningTotal",
+"showCounter",
+"smooth"
+],
+"supports": [
+"categoryLabels"
+],
+"kinds": [
+"lines",
+"time"
+],
+"interactions": [],
+"self": "self",
+"dark": false,
+"responsive": true
+},
+{
+"was": "G17",
+"now": "H17",
+"tables": {
+"samples": [
+"group",
+"value"
+],
+"groups": [
+"group",
+"bandwidth"
+]
+},
+"options": [
+"autoRange",
+"gridStep",
+"halfWidth",
+"highlightSlowest",
+"measure",
+"points",
+"smoothing",
+"spacing",
+"tailPad",
+"yMax"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"distribution"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "G18",
+"now": "H18",
+"tables": {
+"rows": [
+"row",
+"column",
+"value"
+]
+},
+"options": [
+"autoBreaks",
+"autoFit",
+"break1",
+"break2",
+"break3",
+"break4",
+"cellGap",
+"cellHeight",
+"cellRadius",
+"cellWidth",
+"labelColumn",
+"measure"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"heatmap"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "G19",
+"now": "H19",
+"tables": {
+"rows": [
+"item",
+"period",
+"value"
+]
+},
+"options": [
+"autoFit",
+"cell",
+"cellGapX",
+"cellGapY",
+"cellRadius",
+"darkRanks",
+"highlight",
+"labelColumn",
+"periodWord",
+"showChange",
+"valuesAre"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"ranking",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "G20",
+"now": "H20",
+"tables": {
+"rows": [
+"source",
+"target",
+"value"
+]
+},
+"options": [
+"barWidth",
+"gapLeft",
+"gapRight",
+"leftX",
+"measure",
+"ribbonOpacity",
+"rightX",
+"scale"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"flow"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L01",
+"now": "S01",
+"tables": {
+"rows": [
+"feature",
+"launch",
+"mau"
+]
+},
+"options": [
+"angleEnd",
+"angleStart",
+"baseRadius",
+"dotScale",
+"guideEvery",
+"labelGap",
+"nameSize",
+"originX",
+"originY",
+"radiusPerWeek",
+"sortByLaunch",
+"unit",
+"weekDot",
+"weekDotJitter",
+"weekDotOpacity",
+"weeks"
+],
+"supports": [
+"axes",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"time",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L02",
+"now": "S02",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"autoFit",
+"bandSize",
+"columnPitch",
+"dotPitch",
+"dotRadius",
+"slope",
+"sortAsc",
+"topRadius",
+"unit",
+"unitValue"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"bars",
+"ranking"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": true,
+"responsive": false
+},
+{
+"was": "L03",
+"now": "S03",
+"tables": {
+"rows": [
+"date",
+"value"
+]
+},
+"options": [
+"barcodeWidth",
+"daySpacing",
+"dotRadius",
+"fillWidth",
+"hollowDays",
+"legend",
+"note",
+"peakCount",
+"peakGap",
+"peakHeight",
+"peakRadius",
+"stemJitter",
+"stemMin",
+"stemWidth",
+"unit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"lines",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L04",
+"now": "S04",
+"tables": {
+"rows": [
+"row",
+"column",
+"value"
+]
+},
+"options": [
+"autoFit",
+"bow",
+"break1",
+"break2",
+"bubbleScale",
+"colPitch",
+"colourBand",
+"labelAngle",
+"rowPitch",
+"topLabels",
+"unit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"heatmap",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L05",
+"now": "S05",
+"tables": {
+"items": [
+"item",
+"theme"
+],
+"themes": [
+"theme"
+]
+},
+"options": [
+"curveOpacity",
+"curveWidth",
+"firstHubAngle",
+"hubRadius",
+"hubScale",
+"hubTension",
+"rimDot",
+"rimRadius",
+"rimTension",
+"unit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"flow",
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L06",
+"now": "S06",
+"tables": {
+"rows": [
+"name",
+"members",
+"x",
+"y"
+]
+},
+"options": [
+"coreDot",
+"coreLabelGap",
+"coreOpacity",
+"islandJitter",
+"islandLabelGap",
+"islandMin",
+"memberDot",
+"memberDotJitter",
+"memberWord",
+"pathBow",
+"spokeJitter",
+"spokeMin"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L07",
+"now": "S07",
+"tables": {
+"rows": [
+"left",
+"right",
+"us",
+"a",
+"b",
+"c"
+]
+},
+"options": [
+"competitorNames",
+"competitorRadius",
+"legendText",
+"ribbonColor",
+"ribbonOpacity",
+"ribbonWidth",
+"rowPitch",
+"trackEnd",
+"trackStart",
+"usName",
+"usRadius"
+],
+"supports": [
+"categoryLabels",
+"grid",
+"legend"
+],
+"kinds": [
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L08",
+"now": "S08",
+"tables": {
+"rows": [
+"plane",
+"column",
+"row",
+"value"
+]
+},
+"options": [
+"autoFit",
+"deckGap",
+"dotBase",
+"dotScale",
+"pitch",
+"slabOpacity",
+"unit"
+],
+"supports": [
+"categoryLabels"
+],
+"kinds": [
+"heatmap"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L09",
+"now": "S09",
+"tables": {
+"cells": [
+"year",
+"area",
+"value",
+"beta"
+],
+"notes": [
+"year",
+"area",
+"text",
+"side"
+],
+"events": [
+"label",
+"text"
+]
+},
+"options": [
+"bubbleScale",
+"colPitch",
+"colourBand",
+"coreSize",
+"eventsTitle",
+"jitter",
+"labelAngle",
+"ledgerGap",
+"rowPitch",
+"topLabels",
+"unit",
+"wobble"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"heatmap",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L10",
+"now": "S10",
+"tables": {
+"rows": [
+"time",
+"files",
+"minutes",
+"incident"
+]
+},
+"options": [
+"clockRadius",
+"defaultMinutes",
+"innerRadius",
+"itemWord",
+"maxReach",
+"opacityJitter",
+"opacityMin",
+"outlineWidth",
+"unit"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"distribution",
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L11",
+"now": "S11",
+"tables": {
+"rows": [
+"feature",
+"year",
+"event",
+"alive"
+]
+},
+"options": [
+"colPitch",
+"dormantAfter",
+"highlight",
+"labelAngle",
+"nodeRadius",
+"pxPerYear",
+"today"
+],
+"supports": [
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"time"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L12",
+"now": "S12",
+"tables": {
+"repos": [
+"repo",
+"team"
+],
+"teams": [
+"team"
+]
+},
+"options": [
+"break1",
+"break2",
+"colourBand",
+"curveOpacity",
+"curveWidth",
+"dotBase",
+"dotPerItem",
+"repoLabelSize",
+"repoPitch",
+"teamPitch",
+"unit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"flow"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L13",
+"now": "S13",
+"tables": {
+"rows": [
+"stage",
+"value"
+]
+},
+"options": [
+"convertWord",
+"highlight",
+"maxWidth",
+"perTick",
+"stagePitch",
+"threadOpacity",
+"threads",
+"tickJitter",
+"tickWidth",
+"unit"
+],
+"supports": [
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"flow",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L14",
+"now": "S14",
+"tables": {
+"rows": [
+"name",
+"people",
+"x",
+"y"
+]
+},
+"options": [
+"dotJitter",
+"dotMin",
+"jitter",
+"links",
+"spiral",
+"spokeEvery"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L15",
+"now": "S15",
+"tables": {
+"rows": [
+"answer",
+"value"
+]
+},
+"options": [
+"blankHeight",
+"blankJitter",
+"dotEvery",
+"highlight",
+"pickedHeight",
+"pickedJitter",
+"rowPitch",
+"ticks"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"bars",
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L16",
+"now": "S16",
+"tables": {
+"rows": [
+"row",
+"column",
+"value"
+]
+},
+"options": [
+"autoFit",
+"boxStrongest",
+"break1",
+"break2",
+"break3",
+"break4",
+"cell",
+"cellGap",
+"cellRadius",
+"legendTitle",
+"markDiagonal",
+"measure",
+"symmetric",
+"valueSuffix"
+],
+"supports": [
+"categoryLabels",
+"dataLabels",
+"legend"
+],
+"kinds": [
+"heatmap"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L17",
+"now": "S17",
+"tables": {
+"rows": [
+"date",
+"value"
+]
+},
+"options": [
+"dotBase",
+"dotScale",
+"midShare",
+"monthLabels",
+"peakNote",
+"pitch",
+"topShare",
+"unit"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"calendar",
+"heatmap"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L18",
+"now": "S18",
+"tables": {
+"rows": [
+"name",
+"centre",
+"spread"
+],
+"samples": [
+"name",
+"value"
+]
+},
+"options": [
+"bumpAt",
+"bumpShare",
+"ridgeHeight",
+"rowPitch",
+"samplesPerRidge",
+"shapeFrom",
+"slabOpacity",
+"tickEvery",
+"tooltipText",
+"valueSuffix",
+"xMax"
+],
+"supports": [
+"axes",
+"caption",
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"distribution"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "L19",
+"now": "S19",
+"tables": {
+"rows": [
+"item",
+"axis",
+"value"
+],
+"axes": [
+"axis",
+"min",
+"max",
+"better"
+]
+},
+"options": [
+"axisEnd",
+"axisStart",
+"lineOpacity",
+"lineWidth",
+"pick",
+"showWinner",
+"winnerWidth"
+],
+"supports": [
+"axes",
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"comparison",
+"lines"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "M01",
+"now": "M01",
+"tables": {
+"rows": [
+"region",
+"value",
+"dx",
+"dy"
+]
+},
+"options": [
+"aspectScale",
+"borderWidth",
+"bubbleMax",
+"bubbleMin",
+"bubbleOpacity",
+"display",
+"hoverBorder",
+"hoverLabelSize",
+"labelHalo",
+"labelStyle",
+"labelText",
+"labelTop",
+"legendEdge",
+"legendGap",
+"legendSwatch",
+"legendTextGap",
+"mapBottom",
+"mapLabelSize",
+"mapTop",
+"mapZoom",
+"noDataText",
+"step1",
+"step2",
+"step3",
+"step4",
+"tipWording"
+],
+"supports": [
+"dataLabels",
+"hover",
+"legend",
+"tooltip"
+],
+"kinds": [
+"map"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "M02",
+"now": "M02",
+"tables": {
+"rows": [
+"region",
+"value",
+"dx",
+"dy"
+]
+},
+"options": [
+"aspectScale",
+"borderWidth",
+"boundEast",
+"boundNorth",
+"boundSouth",
+"boundWest",
+"bubbleMax",
+"bubbleMin",
+"bubbleOpacity",
+"display",
+"hoverBorder",
+"hoverLabelSize",
+"labelHalo",
+"labelStyle",
+"labelText",
+"labelTop",
+"legendEdge",
+"legendGap",
+"legendSwatch",
+"legendTextGap",
+"mapBottom",
+"mapLabelSize",
+"mapTop",
+"mapZoom",
+"noDataText",
+"step1",
+"step2",
+"step3",
+"step4",
+"tipWording"
+],
+"supports": [
+"dataLabels",
+"hover",
+"legend",
+"tooltip"
+],
+"kinds": [
+"map"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "N01",
+"now": "N01",
+"tables": {
+"nodes": [
+"id",
+"group",
+"value",
+"type",
+"x",
+"y"
+],
+"links": [
+"source",
+"target",
+"weight"
+]
+},
+"options": [
+"autoFit",
+"backboneCurve",
+"backboneOpacity",
+"backboneScale",
+"backboneWidth",
+"clearPositions",
+"crossCurve",
+"crossOpacity",
+"friction",
+"gravity",
+"hubBorder",
+"hubLabelSize",
+"hubLabels",
+"hubScale",
+"hubSize",
+"intraOpacity",
+"linkMax",
+"linkMin",
+"longLink",
+"repulsion",
+"seed",
+"serviceScale",
+"serviceSize",
+"spokeOpacity",
+"spokeScale",
+"spokeWidth",
+"thinWidth",
+"ticks",
+"tipSuffix"
+],
+"supports": [
+"drag",
+"hover",
+"tooltip",
+"zoom"
+],
+"kinds": [
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight",
+"drag",
+"zoom-pan"
+],
+"self": "self",
+"dark": true,
+"responsive": true
+},
+{
+"was": "N02",
+"now": "N02",
+"tables": {
+"nodes": [
+"id",
+"group",
+"value"
+],
+"links": [
+"source",
+"target",
+"weight"
+]
+},
+"options": [
+"crossOpacity",
+"curve",
+"labelFrom",
+"linkBase",
+"linkScale",
+"linkUnit",
+"margin",
+"nameSize",
+"nodeBase",
+"nodeScale",
+"sameOpacity",
+"unit"
+],
+"supports": [
+"dataLabels",
+"hover",
+"tooltip"
+],
+"kinds": [
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "self",
+"dark": true,
+"responsive": true
+},
+{
+"was": "N03",
+"now": "N03",
+"tables": {
+"routes": [
+"source",
+"processor",
+"destination",
+"volume"
+],
+"nodes": [
+"stage",
+"name"
+]
+},
+"options": [
+"col1",
+"col2",
+"col3",
+"dstNameSize",
+"header1",
+"header2",
+"header3",
+"minWidth",
+"opacityBase",
+"opacityMax",
+"opacityPerUnit",
+"procNameSize",
+"srcNameSize",
+"unit",
+"widthPerUnit"
+],
+"supports": [
+"categoryLabels",
+"clickFilter",
+"hover",
+"tooltip"
+],
+"kinds": [
+"flow",
+"network"
+],
+"interactions": [
+"tooltip",
+"hover-highlight",
+"click-filter"
+],
+"self": "effects",
+"dark": true,
+"responsive": false
+},
+{
+"was": "X01",
+"now": "X01",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"dotEvery",
+"tickHeight",
+"tickJitter",
+"ticks",
+"unit"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"grid"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "X02",
+"now": "X02",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"dotRadius",
+"heroRadius",
+"highlight",
+"labelAngle",
+"pitch",
+"scale",
+"sort",
+"unit"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels",
+"grid"
+],
+"kinds": [
+"bars",
+"ranking"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": true,
+"responsive": false
+},
+{
+"was": "X03",
+"now": "X03",
+"tables": {
+"rows": [
+"answer",
+"people",
+"mouth"
+]
+},
+"options": [
+"bracketText",
+"cell",
+"columns",
+"eyebrows",
+"faceRadius",
+"legendSuffix",
+"showBracket"
+],
+"supports": [
+"caption",
+"dataLabels",
+"legend"
+],
+"kinds": [
+"part-to-whole"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+},
+{
+"was": "X04",
+"now": "X04",
+"tables": {
+"rows": [
+"label",
+"value"
+]
+},
+"options": [
+"blankJitter",
+"blankLength",
+"dotEvery",
+"inkedJitter",
+"inkedLength",
+"ofText",
+"radius",
+"spacing",
+"ticks"
+],
+"supports": [
+"caption",
+"categoryLabels",
+"dataLabels"
+],
+"kinds": [
+"part-to-whole",
+"comparison"
+],
+"interactions": [
+"tooltip",
+"hover-highlight"
+],
+"self": "effects",
+"dark": false,
+"responsive": false
+}
+]

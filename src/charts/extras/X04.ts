@@ -1,93 +1,59 @@
-// X04 Ballot Rings — one dial of 100 ticks per percentage, side by side: the share who said yes
-// is inked long, the rest stay short, a bead marks where the ink stops and the number sits in the
-// middle.
-
 import { defineChart } from '../../core/define';
-import { rndAbs as rnd } from '../../core/rnd';
-import { pick } from '../../core/theme';
-import { el, keyed, tip, txt } from '../../core/vnode';
-import { lFaint, pol } from '../editorial/shared';
+import { onDial } from '../../core/geom';
+import { noise } from '../../core/rnd';
+import type { Settings } from '../../core/types';
+import { clip, col, el, hue, label, live, N, noted, num, pop, settle, words } from '../shared/kit';
 
-const D: [string, number][] = [['AT LEAST MODERATELY BETTER', 82], ['VERY OR EXTREMELY BETTER', 49]];
+const note = (s: Settings) => `Every sun has ${s.ticks} rays, one for each person asked; long rays said yes.`;
 
 export default defineChart({
   id: 'X04',
-  name: 'Ballot Rings',
+  name: 'Little Suns',
   family: 'extras',
   kinds: ['part-to-whole', 'comparison'],
-  description: 'A dial of 100 ticks per percentage, side by side; the share is inked round the dial.',
-  card: { width: 1100, chartHeight: 340 },
-  size: { w: 720, h: 300 },
-  dataSchema: {
-    tables: [{
-      key: 'rows',
-      label: '',
-      minRows: 1,
-      maxRows: 4,
-      columns: [
-        { key: 'label', label: 'Dial', type: 'text', role: 'label' },
-        { key: 'value', label: 'Share', type: 'number', role: 'value', min: 0, help: 'Out of the ticks per dial (100 = per cent).' },
-      ],
-    }],
-  },
-  defaultData: { rows: D.map(([label, value]) => ({ label, value })) },
-  text: {
-    title: 'Is AI actually making them better?',
-    subtitle: 'one tick = one person in a hundred · inked = better at their job because of AI · the right dial lives inside the left',
-    source: 'BALLOT RINGS · AI PRODUCTIVITY, 2 NUMBERS',
-  },
+  description: 'Up to four suns side by side whose long rays count the people who said yes.',
+  card: { width: 800, chartHeight: 310 },
+  size: { w: 740, h: 310, responsive: true },
+  dataSchema: { tables: [{ key: 'rows', label: '', minRows: 1, maxRows: 4, columns: [col('label', 'Dial', 't', 'label'), col('value', 'Share', 'n', 'value', { min: 0 })] }] },
+  defaultData: { rows: [['Would come again', 91], ['Learned something', 64], ['Made a friend', 37]].map(([label, value]) => ({ label, value })) },
+  text: { title: 'Three questions after the repair café', subtitle: 'Answers from a hundred people with a mended toaster under their arm', source: 'Sample data' },
   fields: [
-    { key: 'ticks', label: 'Ticks per dial', group: 'options', section: 'Dials', type: 'number', min: 10, max: 360, step: 1, default: 100 },
-    { key: 'radius', label: 'Dial radius', group: 'options', section: 'Dials', type: 'number', min: 10, max: 120, step: 1, unit: 'px', default: 64 },
-    { key: 'spacing', label: 'Dial spacing', group: 'options', section: 'Dials', type: 'number', min: 50, max: 600, step: 1, unit: 'px', default: 292, help: 'Shrinks automatically when the dials wouldn’t fit.' },
-    { key: 'inkedLength', label: 'Inked tick length', group: 'options', section: 'Ticks', type: 'number', min: 1, max: 40, step: 0.5, unit: 'px', default: 12 },
-    { key: 'inkedJitter', label: 'Inked length variation', group: 'options', section: 'Ticks', type: 'number', min: 0, max: 20, step: 0.5, unit: 'px', default: 6 },
-    { key: 'blankLength', label: 'Blank tick length', group: 'options', section: 'Ticks', type: 'number', min: 0, max: 20, step: 0.1, unit: 'px', default: 4.5 },
-    { key: 'blankJitter', label: 'Blank length variation', group: 'options', section: 'Ticks', type: 'number', min: 0, max: 10, step: 0.1, unit: 'px', default: 2 },
-    { key: 'dotEvery', label: 'Dot every', group: 'options', section: 'Ticks', type: 'number', min: 0, max: 50, step: 1, unit: 'ticks', default: 10, help: '0 turns the counting dots off.' },
-    { key: 'ofText', label: 'Under the number', group: 'options', section: 'Labels', type: 'text', default: 'OF 100' },
+    num('ticks', 'Rays per sun', 10, 360, 1, 100, { section: 'Rays' }),
+    num('inkedLength', 'Long ray length', 1, 40, 0.5, 24, { section: 'Rays', unit: 'px' }),
+    num('inkedJitter', 'Long ray variation', 0, 20, 0.5, 8, { section: 'Rays', unit: 'px' }),
+    num('blankLength', 'Short ray length', 0, 20, 0.5, 2.5, { section: 'Rays', unit: 'px' }),
+    num('blankJitter', 'Short ray variation', 0, 10, 0.5, 0, { section: 'Rays', unit: 'px' }),
+    num('dotEvery', 'Dot every', 0, 50, 1, 25, { section: 'Rays', unit: 'rays' }),
+    num('radius', 'Sun radius', 10, 120, 1, 66, { section: 'Suns', unit: 'px' }),
+    num('spacing', 'Sun spacing', 50, 600, 1, 246, { section: 'Suns', unit: 'px' }),
+    words('ofText', 'Under the number', 'in 100', { section: 'Wording' }),
   ],
   supports: { dataLabels: true, categoryLabels: true, caption: true },
-  caption: () => 'ONE TICK = ONE PERSON · TWELVE O’CLOCK IS ZERO · THE RIGHT DIAL LIVES INSIDE THE LEFT',
+  caption: note,
   paletteNeeds: ['categorical', 'highlight'],
   interactions: ['tooltip', 'hover-highlight'],
   animation: 'effects',
   draw(ctx) {
-    const { root: s, theme: T } = ctx;
-    const rows = ctx.rows.map((r) => ({ name: String(r.label), v: Math.max(0, Number(r.value) || 0) }));
-    const n = rows.length, N = Math.max(1, Math.round(ctx.num('ticks')));
-    const R0 = ctx.num('radius');
-    const gap = Math.min(ctx.num('spacing'), n > 1 ? (720 - 2 * (R0 + 30)) / (n - 1) : Infinity);
-    const top = rows.findIndex((r) => r.v === Math.max(...rows.map((q) => q.v)));
-    const every = Math.round(ctx.num('dotEvery'));
-    rows.forEach(({ name, v }, i) => {
-      const cx = 360 + (i - (n - 1) / 2) * gap, cy = 134;
-      // colour palettes ink the biggest dial in the highlight colour, the rest in the data colour
-      const inkC = pick(T, T.text, i === top ? T.hero : T.data);
-      const g = keyed(el(s, 'g', {}), `d-${i}`);
-      for (let k = 0; k < N; k++) {
-        const a = (k * 360) / N - 90, picked = k < v;
-        const len = picked ? ctx.num('inkedLength') + rnd(k + 1, i + 2) * ctx.num('inkedJitter') : ctx.num('blankLength') + rnd(k + 1, i + 5) * ctx.num('blankJitter');
-        const [x1, y1] = pol(cx, cy, R0, a), [x2, y2] = pol(cx, cy, R0 + len, a);
-        el(g, 'line', { x1, y1, x2, y2, stroke: picked ? inkC : T.floor, 'stroke-width': picked ? pick(T, 0.95, 1.3) : pick(T, 0.55, 0.6), class: 'fade', style: `animation-delay:${i * 0.1 + k * 0.006}s` });
-        if (every > 0 && k % every === 0) {
-          const [dx, dy] = pol(cx, cy, R0 - 5, a);
-          el(g, 'circle', { cx: dx, cy: dy, r: 0.8, fill: lFaint(T), class: 'fade', style: `animation-delay:${i * 0.1 + k * 0.006}s` });
+    const nb = noted(ctx, note(ctx.s)), rows = ctx.rows.map((r) => ({ name: String(r.label), v: N(r.value) })), n = Math.round(ctx.num('ticks')), names = ctx.bool('categoryLabels'), reachOut = ctx.num('inkedLength') + 10, under = names ? 34 : 0, room = (c: number) => Math.min(ctx.num('radius'), ctx.w / c / 2 - reachOut, nb.h / Math.ceil(rows.length / c) / 2 - under / 2 - reachOut), cols = Array.from({ length: rows.length }, (_, i) => rows.length - i).reduce((a, b) => (room(b) > room(a) * 1.2 ? b : a)), lines = Math.ceil(rows.length / cols), gap = Math.min(ctx.num('spacing'), ctx.w / cols), tall = Math.min(nb.h / lines, ctx.num('spacing') + under), R = Math.max(8, room(cols)), best = rows.reduce((m, r, i) => (r.v > rows[m].v ? i : m), 0), every = Math.round(ctx.num('dotEvery'));
+    rows.forEach((r, i) => {
+      const inRow = Math.min(cols, rows.length - Math.floor(i / cols) * cols), cx = ctx.w / 2 + ((i % cols) - (inRow - 1) / 2) * gap, cy = nb.h / 2 + (Math.floor(i / cols) - (lines - 1) / 2) * tall - under / 2, fill = ctx.spot ? (i === best ? ctx.c.accent : ctx.c.series[0]) : hue(ctx, i), g = live(el(ctx.root, 'g'), i, `${r.name}: ${ctx.fmt(r.v)} ${ctx.str('ofText')}`), yes = Math.round(Math.max(0, Math.min(1, r.v / 100)) * n), half = (Math.PI * R) / n;
+      for (let k = 0; k < n; k++) {
+        const on = k < yes, a = ((k + 0.5) / n) * 360, long = Math.max(0, on ? ctx.num('inkedLength') - ctx.num('inkedJitter') * noise(k + i * 400, 71) : ctx.num('blankLength') - ctx.num('blankJitter') * noise(k + i * 400, 72)), d = i * 0.2 + (k / n) * 0.8;
+        if (long <= 0) continue;
+        const p = onDial(cx, cy, R, a), q = onDial(cx, cy, R + long, a), s = ((a - 90) * Math.PI) / 180, w = half * (on ? 0.72 : 0.5), sx = -Math.sin(s) * w, sy = Math.cos(s) * w, f = (v: number) => v.toFixed(2);
+        // a ray: broad at the sun, pointed at the end
+        if (on) el(g, 'path', { d: `M${f(p.x + sx)} ${f(p.y + sy)}L${f(q.x)} ${f(q.y)}L${f(p.x - sx)} ${f(p.y - sy)}Z`, fill, stroke: fill, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, pop(d, 0.4, p.x, p.y));
+        else el(g, 'circle', { cx: (p.x + q.x) / 2, cy: (p.y + q.y) / 2, r: Math.max(0.4, long / 2), fill: ctx.c.rule }, pop(d, 0.3));
+        if (every > 0 && (k + 1) % every === 0) {
+          const o = onDial(cx, cy, R - 7, ((k + 1) / n) * 360);
+          el(g, 'circle', { cx: o.x, cy: o.y, r: 1.8, fill: k + 1 <= yes ? fill : ctx.c.rule }, pop(d, 0.3));
         }
       }
-      const [ex, ey] = pol(cx, cy, R0 + 18, (Math.min(v, N) * 360) / N - 90);
-      el(g, 'circle', { cx: ex, cy: ey, r: 2.2, fill: inkC, class: 'pop', style: `animation-delay:${0.5 + i * 0.1}s` });
       if (ctx.bool('dataLabels')) {
-        const num = txt(g, { x: cx, y: cy + 2, 'font-size': ctx.fs(24), 'font-weight': 800, fill: T.text, 'text-anchor': 'middle', class: 'fade', style: `animation-delay:${0.4 + i * 0.1}s` }, ctx.fmt(v));
-        tip(num, `${name} — ${ctx.fmt(v)} of ${N}`);
-        txt(g, { x: cx, y: cy + 18, 'font-size': ctx.fs(7), 'font-weight': 600, fill: T.muted, 'text-anchor': 'middle', 'letter-spacing': '.1em', class: 'fade', style: `animation-delay:${0.4 + i * 0.1}s` }, ctx.str('ofText'));
+        label(ctx, g, cx, cy - (ctx.str('ofText') ? R * 0.1 : 0), ctx.fmt(r.v), { size: Math.min(40, R * 0.6), weight: 600, fill: ctx.c.ink, at: 'middle', v: 'mid', enter: settle(i * 0.2 + 0.4) });
+        label(ctx, g, cx, cy + R * 0.4, ctx.str('ofText'), { size: Math.min(12.5, R * 0.2), at: 'middle', v: 'mid', enter: settle(i * 0.2 + 0.45) });
       }
-      if (ctx.bool('categoryLabels')) {
-        txt(g, { x: cx, y: cy + R0 + 42, 'font-size': ctx.fs(7.5), 'font-weight': 700, fill: pick(T, '#55554F', T.label), 'text-anchor': 'middle', 'letter-spacing': '.06em', class: 'fade', style: `animation-delay:${0.5 + i * 0.1}s` }, name);
-      }
+      if (names) label(ctx, g, cx, Math.min(nb.b - 6, cy + R + reachOut + 14), clip(ctx, r.name, gap - 10, 14, 600), { size: 14, weight: 600, fill: ctx.c.ink, at: 'middle', enter: settle(i * 0.2 + 0.5, 6) });
     });
-    if (ctx.s.showCaption !== false) {
-      txt(s, { x: 360, y: 290, 'font-size': ctx.fs(7), 'font-weight': 600, fill: lFaint(T, '#B0AFA9'), 'text-anchor': 'middle', 'letter-spacing': '.12em', class: 'fade', style: 'animation-delay:1s' }, ctx.str('caption').trim() || 'ONE TICK = ONE PERSON · TWELVE O’CLOCK IS ZERO · THE RIGHT DIAL LIVES INSIDE THE LEFT');
-    }
   },
 });

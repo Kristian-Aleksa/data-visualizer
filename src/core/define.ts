@@ -2,7 +2,7 @@ import type { ChartDef, ChartSpec } from './chart';
 import { applyFrame, mount } from './mount';
 import { buildScene, timeAtProgress } from './scene';
 import { commonFields, DEFAULT_SUPPORTS, defaultsOf } from './settings';
-import { MONO } from './theme';
+import { DEFAULT_THEME } from './theme';
 import type { Field } from './types';
 
 /** Turn a chart spec into a full definition: shared settings, schema, defaults and render(). */
@@ -23,7 +23,7 @@ export function defineChart(spec: ChartSpec): ChartDef {
   for (const f of schema) {
     const d = spec.defaults?.[f.key];
     if (d !== undefined) (f as { default: unknown }).default = d;
-    if (f.key === 'caption' && f.type === 'text' && spec.caption) f.auto = (s, d, theme) => spec.caption!(s, theme ?? MONO, d);
+    if (f.key === 'caption' && f.type === 'text' && spec.caption) f.auto = (s, d, theme) => spec.caption!(s, theme ?? DEFAULT_THEME, d);
   }
   const def: ChartDef = {
     ...spec,

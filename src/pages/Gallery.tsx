@@ -41,7 +41,7 @@ const Thumb = memo(function Thumb({ def, doc, theme }: { def: ChartDef; doc: Doc
   return <div ref={ref} dangerouslySetInnerHTML={{ __html: markup }} />;
 });
 
-const FAMILIES: Family[] = ['editorial', 'glance', 'basics', 'maps', 'networks', 'extras'];
+const FAMILIES: Family[] = ['story', 'headline', 'essentials', 'maps', 'networks', 'extras'];
 const KINDS: Kind[] = ['bars', 'lines', 'part-to-whole', 'distribution', 'network', 'flow', 'map', 'heatmap', 'calendar'];
 
 export default function Gallery() {
@@ -131,7 +131,7 @@ export default function Gallery() {
           const t = doc?.themeId ? resolveTheme(doc.themeId, palettes) : theme;
           return (
             <Link key={c.id} to={`/chart/${def.id.toLowerCase()}`} className="g-card">
-              <div className="g-thumb ph-no-capture" style={{ background: def.card.dark ? t.dark.cardBg : t.bg }}>
+              <div className="g-thumb ph-no-capture" style={{ background: def.card.dark ? t.dark.card : t.light.card }}>
                 <Thumb def={def} doc={doc} theme={t} />
               </div>
               <div className="g-meta">
