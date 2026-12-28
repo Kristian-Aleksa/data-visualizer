@@ -34,17 +34,23 @@ const Thumb = memo(function Thumb({ def, doc, theme, run }: { def: ChartDef; doc
     return () => io.disconnect();
   }, []);
   const input = useMemo(() => ({ data: doc?.data, settings: { ...(doc?.settings ?? {}), artboard: 'original' }, theme }), [doc, theme]);
+  const played = useRef(run);
   const markup = useMemo(() => {
     if (!visible) return '';
     try {
-      const sc = buildScene(def, input);
-      return serialize(sc.root).replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1');
+      let sc = buildScene(def, input);
+      let frame = {};
+      // about to play: draw the first frame, so the finished chart doesn't flash up before it starts
+      if (played.current !== run && sc.timeline.enabled) {
+        if (def.animation === 'self') sc = buildScene(def, input, 0);
+        frame = { tau: 0, timing: sc.timing };
+      }
+      return serialize(sc.root, frame).replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1');
     } catch {
       return '';
     }
-  }, [visible, def, input]);
+  }, [visible, def, input, run]);
 
-  const played = useRef(run);
   useEffect(() => {
     const svg = ref.current?.querySelector('svg');
     if (!svg || played.current === run) return;
@@ -93,6 +99,10 @@ export default function Gallery() {
   const [fam, setFam] = useState<Family | null>(null);
   const [kind, setKind] = useState<Kind | null>(null);
   const [run, setRun] = useState(0);
+  // every chart plays once when the page opens; ones that a filter brings back later don't
+  useEffect(() => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setRun(1);
+  }, []);
   const theme = useMemo(() => resolveTheme(galleryTheme, palettes), [galleryTheme, palettes]);
 
   useEffect(() => {

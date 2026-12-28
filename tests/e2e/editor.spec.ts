@@ -64,33 +64,47 @@ test('home page filters wrap under the first option, never under the label', asy
   }
 });
 
-test('Replay animations plays the charts on screen, and the rest when scrolled to', async ({ page }) => {
+/** How many different frames card n of the home page shows within about half a second. */
+const framesOf = async (page: Page, n: number) => {
+  const svg = page.locator('a.g-card').nth(n).locator('svg');
+  const seen = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    seen.add(await svg.innerHTML());
+    await page.waitForTimeout(40);
+  }
+  return seen.size;
+};
+
+test('home page animations play on every load, when scrolled to, and with Replay animations', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
-  const first = page.locator('a.g-card svg').first();
-  await expect(first).toBeVisible();
-  const still = await first.innerHTML();
-  await page.waitForTimeout(400);
-  expect(await first.innerHTML()).toBe(still);
-  const moving = async (n: number) => {
-    const svg = page.locator('a.g-card').nth(n).locator('svg');
-    const seen = new Set<string>();
-    for (let i = 0; i < 12; i++) {
-      seen.add(await svg.innerHTML());
-      await page.waitForTimeout(50);
-    }
-    return seen.size;
-  };
-  await page.getByRole('button', { name: 'Replay animations' }).click();
-  expect(await moving(0)).toBeGreaterThan(3);
+  expect(await framesOf(page, 0), 'on load').toBeGreaterThan(3);
+  await page.reload();
+  expect(await framesOf(page, 1), 'on reload').toBeGreaterThan(3);
   await page.locator('a.g-card').nth(30).scrollIntoViewIfNeeded();
-  expect(await moving(30)).toBeGreaterThan(3);
-  // and it can be pressed again
+  expect(await framesOf(page, 30), 'when scrolled to').toBeGreaterThan(3);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(3500);
+  expect(await framesOf(page, 0), 'at rest').toBe(1);
+  // a palette or filter change shows finished charts, without playing them again
+  await page.getByRole('button', { name: 'Delft' }).click();
+  expect(await framesOf(page, 0), 'after a palette change').toBe(1);
+  await page.getByRole('button', { name: 'Maps', exact: true }).click();
+  await page.getByRole('button', { name: 'Story', exact: true }).click();
+  await expect(page.locator('a.g-card svg').first()).toBeVisible();
+  expect(await framesOf(page, 0), 'after a filter change').toBe(1);
   await page.getByRole('button', { name: 'Replay animations' }).click();
-  expect(await moving(0)).toBeGreaterThan(3);
+  expect(await framesOf(page, 0), 'with the button').toBeGreaterThan(3);
   expect(errors).toEqual([]);
+});
+
+test('home page shows finished charts to people who prefer less motion, until they ask', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('a.g-card svg').first()).toBeVisible();
+  expect(await framesOf(page, 0)).toBe(1);
+  await page.getByRole('button', { name: 'Replay animations' }).click();
+  expect(await framesOf(page, 0)).toBeGreaterThan(3);
 });
 
 for (const id of DEEP) {
