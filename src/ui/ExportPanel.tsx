@@ -424,7 +424,7 @@ export function ShortcutList() {
     ['C', 'Copy SVG'],
     ['L', 'Copy share link'],
     ['[  ]', 'Previous / next chart'],
-    ['1 – 4', 'Graphite · Lagoon · Orchard · Voltage'],
+    ['1 – 7', 'Linen · Walnut · Clay · Almanac · Delft · Fern · Ember'],
     ['F', 'Fit to screen'],
     ['+  −', 'Zoom in / out'],
     ['I', 'Interactive preview on/off'],

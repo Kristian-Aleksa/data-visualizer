@@ -14,11 +14,11 @@ import { serialize } from '../../src/core/serialize';
 import { familyFromStack, FONT_CHOICES, FONTS, fontInfo, fontStack, weightFor, type Face } from '../../src/core/fonts';
 import { TEXT_METRICS } from '../../src/core/text/all-metrics';
 import { lineBox, measure, selectTextFont } from '../../src/core/text/metrics';
-import { GRAPHITE, LAGOON, ORCHARD, PRESETS, VOLTAGE, themeFromPalette, paletteFromTheme } from '../../src/core/theme';
+import { ALMANAC, DELFT, EMBER, LINEN, PRESETS, resolveTheme, themeFromPalette, paletteFromTheme } from '../../src/core/theme';
 import type { ChartData } from '../../src/core/types';
 import type { VNode } from '../../src/core/vnode';
 
-const THEMES = [GRAPHITE, LAGOON, ORCHARD, VOLTAGE];
+const THEMES = [...Object.values(PRESETS)];
 
 function find(root: VNode, pred: (n: VNode) => boolean): VNode[] {
   const out: VNode[] = [];
@@ -75,6 +75,10 @@ describe('deterministic helpers', () => {
 });
 
 describe('palettes', () => {
+  it('opens work saved with a palette that was replaced in the closest one', () => {
+    expect(resolveTheme('voltage', []).id).toBe('ember');
+    expect(resolveTheme('no-such-palette', []).id).toBe('linen');
+  });
   it('keeps titles, labels and values readable on both kinds of card', () => {
     for (const t of Object.values(PRESETS)) for (const tone of [t.light, t.dark]) {
       expect(contrast(tone.ink, tone.card), `${t.name} ink`).toBeGreaterThan(10);
@@ -90,7 +94,7 @@ describe('palettes', () => {
 });
 
 describe('E01 Plate Columns', () => {
-  const marks = (theme = GRAPHITE) => buildScene(E01, { theme });
+  const marks = (theme = LINEN) => buildScene(E01, { theme });
 
   it('stacks one plate per unit', () => {
     // cups sold: 41 + 33 + 24 + 13 + 9 + 6, plus the ink line they stand on
@@ -102,21 +106,21 @@ describe('E01 Plate Columns', () => {
   });
 
   it('cuts the last plate to the part that is left over', () => {
-    const sc = buildScene(E01, { theme: GRAPHITE, data: { rows: [{ label: 'A', value: 4 }, { label: 'B', value: 2.5 }] }, settings: { widthJitter: 0, dotEvery: 0 } });
+    const sc = buildScene(E01, { theme: LINEN, data: { rows: [{ label: 'A', value: 4 }, { label: 'B', value: 2.5 }] }, settings: { widthJitter: 0, dotEvery: 0 } });
     const w = find(sc.body, (n) => n.tag === 'rect').map((n) => Number(n.attrs.width));
     expect(w.length).toBe(4 + 3);
     expect(w[6] / w[5]).toBeCloseTo(0.5, 1);
   });
 
-  it('follows the palette: Voltage lights up the largest column only, the others shade by rank', () => {
-    const fills = (theme: typeof GRAPHITE) => find(marks(theme).body, (n) => n.tag === 'rect').map((n) => n.attrs.fill);
-    expect(fills(VOLTAGE).filter((f) => f === VOLTAGE.light.accent).length).toBe(41);
-    expect(new Set(fills(VOLTAGE)).size).toBe(2);
-    expect(new Set(fills(ORCHARD)).size).toBeGreaterThan(3);
+  it('follows the palette: Ember lights up the largest column only, the others shade by rank', () => {
+    const fills = (theme: typeof LINEN) => find(marks(theme).body, (n) => n.tag === 'rect').map((n) => n.attrs.fill);
+    expect(fills(EMBER).filter((f) => f === EMBER.light.accent).length).toBe(41);
+    expect(new Set(fills(EMBER)).size).toBe(2);
+    expect(new Set(fills(ALMANAC)).size).toBeGreaterThan(3);
   });
 
   it('is a pure function: same input, same SVG', () => {
-    expect(serialize(marks(LAGOON).root)).toBe(serialize(marks(LAGOON).root));
+    expect(serialize(marks(DELFT).root)).toBe(serialize(marks(DELFT).root));
   });
 
   it('exports clean SVG at any frame', () => {
@@ -133,7 +137,7 @@ describe('E01 Plate Columns', () => {
   });
 
   it('shows a friendly message instead of crashing on bad data', () => {
-    const sc = buildScene(E01, { theme: GRAPHITE, data: { rows: [{ label: 'A', value: 'lots' }] } });
+    const sc = buildScene(E01, { theme: LINEN, data: { rows: [{ label: 'A', value: 'lots' }] } });
     expect(sc.fatal).toBe(true);
     expect(sc.issues[0].message).toMatch(/at least 1 complete row/);
     expect(sc.issues.some((i) => /should be a number/.test(i.message))).toBe(true);
@@ -145,7 +149,7 @@ describe('E01 Plate Columns', () => {
 describe('H01 Block Bars', () => {
   it('draws bars in proportion to their values', () => {
     const rows = [{ label: 'A', value: 10 }, { label: 'B', value: 40 }, { label: 'C', value: 20 }];
-    const sc = buildScene(H01, { theme: GRAPHITE, data: { rows } });
+    const sc = buildScene(H01, { theme: LINEN, data: { rows } });
     const tall = find(sc.body, (n) => n.tag === 'path').map((n) => {
       const ys = [...String(n.attrs.d).matchAll(/V(-?[\d.]+)|M-?[\d.]+ (-?[\d.]+)|Q-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1] ?? m[2] ?? m[3]));
       return Math.max(...ys) - Math.min(...ys);
@@ -155,13 +159,13 @@ describe('H01 Block Bars', () => {
   });
 
   it('grows and counts up with time', () => {
-    const at = (t?: number) => find(buildScene(H01, { theme: GRAPHITE }, t).body, (n) => n.tag === 'text').map((n) => n.text).join();
+    const at = (t?: number) => find(buildScene(H01, { theme: LINEN }, t).body, (n) => n.tag === 'text').map((n) => n.text).join();
     expect(at(0.3)).not.toBe(at());
     expect(at(99)).toBe(at());
   });
 
   it('renders in every palette without errors', () => {
-    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(ORCHARD))]) expect(buildScene(H01, { theme }).fatal).toBe(false);
+    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(ALMANAC))]) expect(buildScene(H01, { theme }).fatal).toBe(false);
   });
 });
 
@@ -179,14 +183,14 @@ describe('N01 Constellations', () => {
   });
 
   it('is a pure function: seeded physics gives the same SVG every time', () => {
-    const a = serialize(buildScene(N01, { theme: GRAPHITE }).root);
-    const b = serialize(buildScene(N01, { theme: GRAPHITE }).root);
+    const a = serialize(buildScene(N01, { theme: LINEN }).root);
+    const b = serialize(buildScene(N01, { theme: LINEN }).root);
     expect(a).toBe(b);
-    const mid1 = serialize(buildScene(N01, { theme: GRAPHITE }, 1.2).root);
-    const mid2 = serialize(buildScene(N01, { theme: GRAPHITE }, 1.2).root);
+    const mid1 = serialize(buildScene(N01, { theme: LINEN }, 1.2).root);
+    const mid2 = serialize(buildScene(N01, { theme: LINEN }, 1.2).root);
     expect(mid1).toBe(mid2);
     expect(mid1).not.toBe(a);
-    const other = serialize(buildScene(N01, { theme: GRAPHITE, settings: { seed: 2 } }).root);
+    const other = serialize(buildScene(N01, { theme: LINEN, settings: { seed: 2 } }).root);
     expect(other).not.toBe(a);
   });
 
@@ -199,7 +203,7 @@ describe('N01 Constellations', () => {
       ],
       links: [{ source: 'a', target: 'zzz' }],
     };
-    const sc = buildScene(N01, { theme: GRAPHITE, data });
+    const sc = buildScene(N01, { theme: LINEN, data });
     const text = sc.issues.map((i) => i.message).join('\n');
     expect(text).toMatch(/“a” is used twice/);
     expect(text).toMatch(/no node with the ID “zzz”/);
@@ -214,7 +218,7 @@ describe('N01 Constellations', () => {
       ],
       links: [{ source: 'hub', target: 'n1' }],
     };
-    const sc = buildScene(N01, { theme: GRAPHITE, data });
+    const sc = buildScene(N01, { theme: LINEN, data });
     const { w, h } = sc.layout.body;
     const [hub, n1] = find(sc.body, (n) => n.tag === 'circle');
     expect(Number(hub.attrs.cx)).toBeCloseTo(w / 2, 6);
@@ -224,7 +228,7 @@ describe('N01 Constellations', () => {
   });
 
   it('renders in every palette, and exports SVG without live-only parts', () => {
-    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(VOLTAGE))]) {
+    for (const theme of [...THEMES, themeFromPalette(paletteFromTheme(EMBER))]) {
       const sc = buildScene(N01, { theme });
       expect(sc.fatal).toBe(false);
       const svg = serialize(sc.root, { idPrefix: 'n-' });
@@ -251,7 +255,7 @@ describe('fonts', () => {
     expect(fontStack('Cascadia Mono')).toBe("'Cascadia Mono', Inter, monospace");
     expect(fontStack('Comic Sans')).toBe('Inter, sans-serif');
     expect(familyFromStack(fontStack('IBM Plex Serif'))).toBe('IBM Plex Serif');
-    expect(buildScene(E01, { theme: GRAPHITE, settings: { fontFamily: 'Montserrat' } }).root.attrs['font-family']).toBe("'Montserrat', Inter, sans-serif");
+    expect(buildScene(E01, { theme: LINEN, settings: { fontFamily: 'Montserrat' } }).root.attrs['font-family']).toBe("'Montserrat', Inter, sans-serif");
   });
 
   it('draws a missing weight with the one a browser would pick', () => {
@@ -283,13 +287,13 @@ describe('fonts', () => {
     restore();
     expect(circled).toBeCloseTo(measure('①', 16, 400), 9);
     expect(measure('Revenue by plan', 16, 700)).toBe(inter);
-    buildScene(E01, { theme: GRAPHITE, settings: { fontFamily: 'Roboto' } });
+    buildScene(E01, { theme: LINEN, settings: { fontFamily: 'Roboto' } });
     expect(measure('Revenue by plan', 16, 700)).toBe(inter);
   });
 
   it('wraps a long title earlier in a wide font', () => {
     const title = 'Revenue by plan for every region we sell in, quarter by quarter, before and after the price change';
-    const lines = (fontFamily: string) => buildScene(E01, { theme: GRAPHITE, settings: { fontFamily, title } }).layout.title.lines.length;
+    const lines = (fontFamily: string) => buildScene(E01, { theme: LINEN, settings: { fontFamily, title } }).layout.title.lines.length;
     expect(lines('Montserrat')).toBeGreaterThanOrEqual(lines('Inter'));
     expect(lines('Cascadia Mono')).toBeGreaterThan(lines('PT Serif'));
   });

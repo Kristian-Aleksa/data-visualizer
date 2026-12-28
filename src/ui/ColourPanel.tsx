@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import type { ChartDef } from '../core/chart';
 import { contrast, isColor } from '../core/color';
-import { PRESETS, PRESET_ORDER, paletteFromTheme, themeFromPalette, type CustomPalette, type Theme } from '../core/theme';
+import { DEFAULT_THEME, PRESETS, PRESET_ORDER, paletteFromTheme, themeFromPalette, type CustomPalette, type Theme } from '../core/theme';
 import { useStore } from '../state/store';
 import { ColorInput } from './controls';
 import { IconPlus, IconTrash } from './icons';
@@ -97,13 +97,13 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
             <div className="field-head">
               <label htmlFor="pal-bg">Background (paper)</label>
             </div>
-            <ColorInput id="pal-bg" value={current.bg} fallback="#FAFBFD" onChange={(v) => isColor(v) && update({ bg: v })} />
+            <ColorInput id="pal-bg" value={current.bg} fallback={DEFAULT_THEME.light.card} onChange={(v) => isColor(v) && update({ bg: v })} />
           </div>
           <div className="field">
             <div className="field-head">
               <label htmlFor="pal-ink">Text (ink)</label>
             </div>
-            <ColorInput id="pal-ink" value={current.ink} fallback="#12151E" onChange={(v) => isColor(v) && update({ ink: v })} />
+            <ColorInput id="pal-ink" value={current.ink} fallback={DEFAULT_THEME.light.ink} onChange={(v) => isColor(v) && update({ ink: v })} />
           </div>
           <div className="field">
             <div className="field-head">
@@ -167,7 +167,7 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
           </div>
           {needs.has('highlight') && (
             <div className="switch-row">
-              <label htmlFor="pal-hero">Highlight one element (like Voltage)</label>
+              <label htmlFor="pal-hero">Highlight one element (like Ember)</label>
               <input id="pal-hero" type="checkbox" role="switch" className="switch" checked={current.spotlight} onChange={(e) => update({ spotlight: e.target.checked })} />
             </div>
           )}
@@ -176,7 +176,7 @@ export function ColourPanel({ def, themeId, theme, onPick }: { def: ChartDef; th
               className="btn small"
               onClick={() => {
                 deletePalette(current.id);
-                onPick('graphite');
+                onPick(DEFAULT_THEME.id);
               }}
             >
               <IconTrash /> Delete this palette

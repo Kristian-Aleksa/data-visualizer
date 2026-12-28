@@ -23,7 +23,7 @@ async function exportCode(page: Page, kind: 'snippet' | 'react' | 'js' | 'ts', i
     async ([k, chartId, f, settings]) => {
       const paths = ['/src/charts/registry.ts', '/src/core/theme.ts', '/src/export/code.ts'];
       const [reg, theme, code] = await Promise.all(paths.map((p) => import(/* @vite-ignore */ p)));
-      const c = { def: reg.getChart(chartId), data: undefined, settings, theme: theme.PRESETS.lagoon };
+      const c = { def: reg.getChart(chartId), data: undefined, settings, theme: theme.PRESETS.delft };
       if (k === 'snippet') return code.htmlSnippet(c, f);
       if (k === 'react') return code.reactExport(c, f, 'tsx');
       return code.jsModuleExport(c, f, k === 'ts' ? 'ts' : 'js');

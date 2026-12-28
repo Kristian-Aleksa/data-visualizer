@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { getChart } from '../charts/registry';
-import { resolveTheme, themeFromPalette } from '../core/theme';
+import { DEFAULT_THEME, resolveTheme, themeFromPalette } from '../core/theme';
 import { Player } from '../runtime/player';
 import { decodeState } from '../state/share';
 
@@ -22,7 +22,7 @@ export default function Embed() {
   const state = useMemo(() => decodeState(hash), [hash]);
   const input = useMemo(() => {
     const doc = state?.doc ?? { settings: {} };
-    const theme = state?.palette && doc.themeId?.startsWith('custom:') ? themeFromPalette(state.palette) : resolveTheme(doc.themeId ?? 'graphite', []);
+    const theme = state?.palette && doc.themeId?.startsWith('custom:') ? themeFromPalette(state.palette) : resolveTheme(doc.themeId ?? DEFAULT_THEME.id, []);
     return { data: doc.data, settings: doc.settings, theme };
   }, [state]);
 

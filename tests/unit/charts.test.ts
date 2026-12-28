@@ -7,11 +7,11 @@ import { CHARTS } from '../../src/charts/registry';
 import type { ChartDef } from '../../src/core/chart';
 import { buildScene, timeAtProgress } from '../../src/core/scene';
 import { serialize } from '../../src/core/serialize';
-import { GRAPHITE, LAGOON, ORCHARD, paletteFromTheme, themeFromPalette, VOLTAGE } from '../../src/core/theme';
+import { ALMANAC, LINEN, paletteFromTheme, PRESETS, themeFromPalette } from '../../src/core/theme';
 import type { ChartData, Settings } from '../../src/core/types';
 import { walk, type VNode } from '../../src/core/vnode';
 
-const THEMES = [GRAPHITE, LAGOON, ORCHARD, VOLTAGE, themeFromPalette({ ...paletteFromTheme(ORCHARD), id: 'test', name: 'Test' })];
+const THEMES = [...Object.values(PRESETS), themeFromPalette({ ...paletteFromTheme(ALMANAC), id: 'test', name: 'Test' })];
 
 /**
  * No NaN/Infinity anywhere in the drawing. (The SVG writer turns them into 0 as a safety net,
@@ -28,7 +28,7 @@ function assertFinite(root: VNode, where: string) {
   });
 }
 
-function svgOf(def: ChartDef, data: ChartData | undefined, settings: Partial<Settings>, t = 1, theme = GRAPHITE) {
+function svgOf(def: ChartDef, data: ChartData | undefined, settings: Partial<Settings>, t = 1, theme = LINEN) {
   const sc = buildScene(def, { data, settings, theme });
   const tau = timeAtProgress(t, sc.timeline);
   const frame = def.animation === 'self' && tau !== Infinity ? buildScene(def, { data, settings, theme }, tau) : sc;
@@ -69,9 +69,9 @@ for (const def of CHARTS) {
     it('turns bad or missing data into messages, never a crash', () => {
       const first = def.dataSchema.tables[0];
       const garbage: ChartData = { [first.key]: [Object.fromEntries(first.columns.map((c) => [c.key, c.type === 'number' ? 'lots' : '']))] };
-      const bad = buildScene(def, { data: garbage, theme: GRAPHITE });
+      const bad = buildScene(def, { data: garbage, theme: LINEN });
       expect(bad.issues.length).toBeGreaterThan(0);
-      const empty = buildScene(def, { data: {}, theme: GRAPHITE });
+      const empty = buildScene(def, { data: {}, theme: LINEN });
       expect(empty.fatal).toBe(true);
       expect(empty.issues[0].message.length).toBeGreaterThan(10);
     });
