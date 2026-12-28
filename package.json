@@ -1,13 +1,14 @@
 {
   "name": "graphit",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Browse, customize and export chart designs as SVG, MP4 or code.",
+  "description": "Design, customize and export 73 original chart designs as SVG, MP4 or code.",
   "engines": {
-    "node": "24.x"
+    "node": ">=20.19"
   },
   "scripts": {
+    "start": "node serve.mjs",
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview",
@@ -15,11 +16,13 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "gen:metrics": "node scripts/gen-metrics.mjs",
-    "geo": "node scripts/build-geo.mjs"
+    "geo": "node scripts/build-geo.mjs",
+    "licenses": "node scripts/third-party.mjs"
   },
   "dependencies": {
     "@fontsource/cascadia-mono": "5.3.0",
     "@fontsource/fira-sans": "5.3.0",
+    "@fontsource/geist": "5.3.1",
     "@fontsource/ibm-plex-serif": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
     "@fontsource/montserrat": "5.3.0",
@@ -28,11 +31,10 @@
     "@vercel/analytics": "2.0.1",
     "d3-force": "3.0.0",
     "d3-hierarchy": "3.1.2",
-    "d3-shape": "3.2.0",
     "lz-string": "1.5.0",
     "mediabunny": "1.62.1",
     "opentype.js": "2.0.0",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.2",
     "posthog-js": "1.467.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -43,7 +45,6 @@
     "@playwright/test": "1.64.1",
     "@types/d3-force": "3.0.10",
     "@types/d3-hierarchy": "3.1.7",
-    "@types/d3-shape": "3.2.0",
     "@types/node": "24.19.2",
     "@types/papaparse": "5.5.2",
     "@types/react": "19.3.0",
@@ -51,7 +52,8 @@
     "@vitejs/plugin-react": "6.1.2",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",
-    "vite": "8.3.5",
+    "vite": "8.4.5",
     "vitest": "4.1.12"
-  }
+  },
+  "license": "UNLICENSED"
 }

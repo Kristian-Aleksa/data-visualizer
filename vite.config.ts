@@ -5,7 +5,8 @@ import { runtimePlugin } from './scripts/vite-runtime-plugin.ts';
 
 export default defineConfig({
   plugins: [react(), runtimePlugin()],
-  server: { port: 5173 },
+  server: { port: 5180 },
+  preview: { port: 5180 },
   build: {
     // The largest file (~710 kB) is the video encoder (Mediabunny). It only loads when someone
     // exports a video, so it doesn't slow down the site.
