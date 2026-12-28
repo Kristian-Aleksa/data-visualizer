@@ -12,7 +12,8 @@ import type { Family, Kind } from '../core/types';
 import { Player } from '../runtime/player';
 import { useStore, type Doc } from '../state/store';
 import { Swatch } from '../ui/ColourPanel';
-import { IconMoon, IconReplay, IconSun } from '../ui/icons';
+import { IconReplay } from '../ui/icons';
+import { ThemeButton } from '../ui/ThemeButton';
 
 /**
  * Live thumbnail, rendered only once it scrolls into view. Each time `run` goes up it plays its
@@ -93,8 +94,6 @@ export default function Gallery() {
   };
   const palettes = useStore((s) => s.palettes);
   const docs = useStore((s) => s.docs);
-  const ui = useStore((s) => s.uiTheme);
-  const setUi = useStore((s) => s.setUiTheme);
   const [q, setQ] = useState('');
   const [fam, setFam] = useState<Family | null>(null);
   const [kind, setKind] = useState<Kind | null>(null);
@@ -126,9 +125,7 @@ export default function Gallery() {
           <h1>{APP_NAME}</h1>
           <p>{CHARTS.length} chart designs, ready to customize and export as SVG, video or code.</p>
         </div>
-        <button className="icon-btn" onClick={() => setUi(ui === 'system' ? 'light' : ui === 'light' ? 'dark' : 'system')} title={`App theme: ${ui}`} aria-label="Switch light or dark mode">
-          {ui === 'dark' ? <IconMoon /> : <IconSun />}
-        </button>
+        <ThemeButton />
       </header>
 
       <div className="g-tools">
@@ -168,14 +165,14 @@ export default function Gallery() {
             ))}
           </div>
         </div>
-        <div className="g-row">
+        <div className="g-row g-find">
           <span className="label">Search</span>
           <div className="g-opts">
             <input className="search" type="search" placeholder="Name, ID or title…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search charts" />
-            <span className="muted" style={{ fontSize: 12 }}>{items.length} shown</span>
-            <button className="chip with-icon" onClick={() => setRun((n) => n + 1)} title="Play every chart’s animation again">
+            <span className="muted g-count">{items.length} shown</span>
+            <button className="chip with-icon g-replay" onClick={() => setRun((n) => n + 1)} title="Play every chart’s animation again" aria-label="Replay animations">
               <IconReplay />
-              Replay animations
+              <span>Replay<span className="g-long"> animations</span></span>
             </button>
           </div>
         </div>

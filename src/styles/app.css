@@ -194,13 +194,21 @@ kbd { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 5px; border: 
 
 /* ── gallery ───────────────────────────────────────────────────────── */
 .gallery { max-width: 1440px; margin: 0 auto; padding: 22px max(16px, 3vw) 40px; }
-.g-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; margin-bottom: 18px; }
+.g-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; margin-bottom: 28px; }
 .g-head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
 .g-head p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
 .g-tools { display: grid; gap: 16px; margin-bottom: 24px; }
 .g-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px; }
 /* wraps in its own column, so every new line starts under the first option, never under the label */
 .g-opts { display: flex; flex-wrap: wrap; gap: 10px 6px; align-items: center; }
+/* the search box and Replay animations share one row at every width: the box shrinks first */
+.g-find { margin-top: 12px; }
+.g-find .g-opts { flex-wrap: nowrap; }
+.g-find .search { flex: 0 1 320px; min-width: 0; }
+.g-count { flex: none; font-size: 12px; white-space: nowrap; }
+.g-replay { flex: none; margin-left: auto; }
+@media (max-width: 460px) { .g-long { display: none; } }
+@media (max-width: 380px) { .g-count { display: none; } }
 .g-row .label { font-size: 11px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; line-height: 28px; }
 .g-row:last-child .label { line-height: 32px; }
 .search { height: 32px; width: min(320px, 100%); padding: 0 11px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raise); }
