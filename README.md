@@ -37,7 +37,7 @@ npm run test:e2e     # browser tests (CHROME=/path/to/chrome to use your own Chr
 | Networks (N01–N03) | Constellations, Round Table, Three Shelves |
 | Extras (X01–X04) | Picket Fence, Lamp Posts, Class Photo, Little Suns |
 
-- **Four palettes:** Graphite, Lagoon, Orchard and Voltage, each for light and dark cards, plus your own.
+- **Seven palettes:** Linen, Walnut, Clay, Almanac, Delft, Fern and Ember, each for light and dark cards, plus your own.
 - **Eighteen fonts, all open source:** Inter, Allo, Geist, Google Sans Flex, Katagami Sans, Stack Sans (Text, Headline and Notch), Roboto, Fira Sans, Montserrat, Geist Serif, IBM Plex Serif, PT Serif, JetBrains Mono, Cascadia Mono, Paper Mono and Sixrow (capitals only).
 - **Editor:** data table with paste, upload and CSV, text, number format, artboard sizes, animation, interactivity, undo, share links and settings files.
 - **Exports:** SVG (editable or outlined text), MP4/WebM, HTML, React, JavaScript module, embed.

@@ -25,7 +25,7 @@ A chart is a pure function of **data, settings, palette and time**. The preview,
 
 ## Colour
 
-`src/core/theme.ts` has four palettes, each with a light and a dark tone. A tone has the same roles everywhere: card, ink, soft, faint, rule, grid, wash, accent, six category colours and six ordered steps. Charts ask for a role, never a colour. `spotlight` palettes (Voltage) keep everything neutral and light up one mark. Custom palettes derive the same roles from a few colours.
+`src/core/theme.ts` has seven palettes, each with a light and a dark tone. A tone has the same roles everywhere: card, ink, soft, faint, rule, grid, wash, accent, six category colours and six ordered steps. Charts ask for a role, never a colour. `spotlight` palettes (Voltage) keep everything neutral and light up one mark. Custom palettes derive the same roles from a few colours.
 
 ## Animation
 

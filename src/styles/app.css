@@ -1,17 +1,17 @@
-/* Graphit UI. Cool, quiet greys so the charts stay the focus. */
+/* Graphit UI. Warm, quiet paper greys so the charts stay the focus. */
 :root {
-  --paper: #EEF1F6;
-  --panel: #F7F9FC;
+  --paper: #EFEDE8;
+  --panel: #F8F6F2;
   --raise: #FFFFFF;
-  --ink: #141824;
-  --ink-2: #3E465A;
-  --muted: #5C6579;
-  --faint: #8790A3;
-  --line: #DCE0E9;
-  --line-2: #C9CFDC;
-  --stage: #E3E7EF;
-  --hover: rgba(20, 24, 36, 0.06);
-  --sel: rgba(20, 24, 36, 0.1);
+  --ink: #201E1B;
+  --ink-2: #4B4740;
+  --muted: #68635B;
+  --faint: #928C83;
+  --line: #DFDBD3;
+  --line-2: #D0CBC1;
+  --stage: #E6E3DC;
+  --hover: rgba(32, 30, 27, 0.06);
+  --sel: rgba(32, 30, 27, 0.1);
   --warn-bg: #F6EDD9;
   --warn-ink: #5E4106;
   --err-bg: #F8E4E0;
@@ -24,16 +24,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-ui='light']) {
-    --paper: #10131C; --panel: #171B27; --raise: #222736; --ink: #EEF1F6; --ink-2: #D4DAE6; --muted: #9DA6BA;
-    --faint: #737D93; --line: #2A3040; --line-2: #3A4256; --stage: #0A0C13; --hover: rgba(238, 241, 246, 0.06);
-    --sel: rgba(238, 241, 246, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
+    --paper: #181614; --panel: #1F1D1A; --raise: #292622; --ink: #F1EEE8; --ink-2: #DCD7CE; --muted: #A8A197;
+    --faint: #7E776D; --line: #302D28; --line-2: #403B35; --stage: #100F0D; --hover: rgba(241, 238, 232, 0.06);
+    --sel: rgba(241, 238, 232, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
     --ok-ink: #8FD19E; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.45); color-scheme: dark;
   }
 }
 :root[data-ui='dark'] {
-  --paper: #10131C; --panel: #171B27; --raise: #222736; --ink: #EEF1F6; --ink-2: #D4DAE6; --muted: #9DA6BA;
-  --faint: #737D93; --line: #2A3040; --line-2: #3A4256; --stage: #0A0C13; --hover: rgba(238, 241, 246, 0.06);
-  --sel: rgba(238, 241, 246, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
+  --paper: #181614; --panel: #1F1D1A; --raise: #292622; --ink: #F1EEE8; --ink-2: #DCD7CE; --muted: #A8A197;
+  --faint: #7E776D; --line: #302D28; --line-2: #403B35; --stage: #100F0D; --hover: rgba(241, 238, 232, 0.06);
+  --sel: rgba(241, 238, 232, 0.12); --warn-bg: #3A2F14; --warn-ink: #F3D99A; --err-bg: #3D1B16; --err-ink: #F6B8AE;
   --ok-ink: #8FD19E; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.45); color-scheme: dark;
 }
 
@@ -64,6 +64,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .icon-btn svg, .btn svg { width: 16px; height: 16px; }
 .chip { height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.chip.with-icon { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip.with-icon svg { width: 14px; height: 14px; flex: none; }
 .chip:hover { background: var(--hover); }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--hover); gap: 2px; }
@@ -149,7 +151,8 @@ kbd { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 5px; border: 
 .palettes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px 14px 8px; }
 .pal { display: grid; gap: 6px; padding: 8px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--raise); cursor: pointer; text-align: left; }
 .pal[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: -1px; }
-.pal .sw { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+/* the outline shows the first strip, the card colour, which would vanish on a page of nearly the same colour */
+.pal .sw { display: flex; height: 14px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); }
 .pal .sw i { flex: 1; }
 .pal span { font-size: 12px; font-weight: 600; }
 .pal small { font-size: 10px; color: var(--faint); font-weight: 500; }
@@ -194,9 +197,12 @@ kbd { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 5px; border: 
 .g-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; margin-bottom: 18px; }
 .g-head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
 .g-head p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
-.g-tools { display: grid; gap: 10px; margin-bottom: 18px; }
-.g-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.g-row .label { font-size: 11px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; min-width: 54px; }
+.g-tools { display: grid; gap: 16px; margin-bottom: 24px; }
+.g-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px; }
+/* wraps in its own column, so every new line starts under the first option, never under the label */
+.g-opts { display: flex; flex-wrap: wrap; gap: 10px 6px; align-items: center; }
+.g-row .label { font-size: 11px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; line-height: 28px; }
+.g-row:last-child .label { line-height: 32px; }
 .search { height: 32px; width: min(320px, 100%); padding: 0 11px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raise); }
 .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .g-card { display: grid; grid-template-rows: auto 1fr; border-radius: 12px; overflow: hidden; background: var(--raise); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }

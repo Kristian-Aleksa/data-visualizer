@@ -3,7 +3,7 @@
 // e.g. in private browsing).
 
 import { create } from 'zustand';
-import { PRESET_ORDER, type CustomPalette } from '../core/theme';
+import { currentThemeId, DEFAULT_THEME, PRESET_ORDER, type CustomPalette } from '../core/theme';
 import type { ChartData, Primitive, Settings } from '../core/types';
 
 export interface Doc {
@@ -105,7 +105,7 @@ export const useStore = create<State>((set, get) => {
     docs: loadDocs(),
     hist: {},
     palettes: read<CustomPalette[]>('palettes', []),
-    galleryTheme: read<string>('galleryTheme', 'graphite'),
+    galleryTheme: currentThemeId(read<string>('galleryTheme', DEFAULT_THEME.id)),
     uiTheme: read<UiTheme>('uiTheme', 'system'),
     doc: (id) => get().docs[id] ?? EMPTY,
     setSetting(id, key, value, coalesceKey) {
@@ -159,7 +159,7 @@ export const useStore = create<State>((set, get) => {
       const palettes = get().palettes.filter((x) => x.id !== paletteId);
       set({ palettes });
       write('palettes', palettes);
-      if (get().galleryTheme === `custom:${paletteId}`) get().setGalleryTheme('graphite');
+      if (get().galleryTheme === `custom:${paletteId}`) get().setGalleryTheme(DEFAULT_THEME.id);
     },
     setGalleryTheme(themeId) {
       set({ galleryTheme: themeId });

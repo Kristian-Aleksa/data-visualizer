@@ -15,7 +15,7 @@ export type Kind =
   | 'bars' | 'lines' | 'part-to-whole' | 'distribution' | 'network' | 'flow' | 'map'
   | 'calendar' | 'heatmap' | 'ranking' | 'comparison' | 'hierarchy' | 'scatter' | 'time';
 
-export type PresetId = 'graphite' | 'lagoon' | 'orchard' | 'voltage';
+export type PresetId = 'linen' | 'walnut' | 'clay' | 'almanac' | 'delft' | 'fern' | 'ember';
 export type PaletteNeed = 'categorical' | 'sequential' | 'highlight';
 export type Interaction = 'tooltip' | 'hover-highlight' | 'drag' | 'zoom-pan' | 'click-filter';
 

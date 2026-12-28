@@ -1,5 +1,5 @@
 // Breadth checks over every registered chart (three charts get deeper tests in editor.spec.ts):
-// the editor renders in all four palettes, bad data shows a message, and the standalone HTML
+// the editor renders in every palette, bad data shows a message, and the standalone HTML
 // export draws by itself.
 
 import { expect, test, type Page } from '@playwright/test';
@@ -54,14 +54,14 @@ test('the gallery shows a live thumbnail for every chart', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('every chart opens in the editor in all four palettes without errors', async ({ page }) => {
+test('every chart opens in the editor in every palette without errors', async ({ page }) => {
   test.setTimeout(240_000);
   const errors = trackErrors(page);
   for (const c of charts) {
     await page.goto(`/chart/${c.id.toLowerCase()}`);
     const svg = page.locator('.artboard svg');
     await expect(svg.locator('text').first(), c.id).toBeVisible();
-    for (const [i, name] of ['Graphite', 'Lagoon', 'Orchard', 'Voltage'].entries()) {
+    for (const [i, name] of ['Linen', 'Walnut', 'Clay', 'Almanac', 'Delft', 'Fern', 'Ember'].entries()) {
       await page.keyboard.press(String(i + 1));
       await expect(page.locator('.pal[aria-pressed="true"]'), c.id).toContainText(name);
     }
@@ -91,7 +91,7 @@ test('every chart’s standalone HTML export opens by itself and draws', async (
     const html = await page.evaluate(async (id) => {
       const paths = ['/src/charts/registry.ts', '/src/core/theme.ts', '/src/export/code.ts'];
       const [reg, theme, code] = await Promise.all(paths.map((p) => import(/* @vite-ignore */ p)));
-      return code.htmlPage({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.lagoon }, 'none');
+      return code.htmlPage({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.delft }, 'none');
     }, c.id);
     expect(html, c.id).toContain('Made with Graphit.');
     expect(html, c.id).not.toMatch(/polyform|lieflat/i);

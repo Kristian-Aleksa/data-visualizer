@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 /** Three charts, one per family style, tested in depth through the editor and every export. */
 const DEEP = ['E01', 'H01', 'N01'];
-const PRESETS = ['graphite', 'lagoon', 'orchard', 'voltage'] as const;
+const PRESETS = ['linen', 'walnut', 'clay', 'almanac', 'delft', 'fern', 'ember'] as const;
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -37,16 +37,65 @@ test('gallery lists all 73 charts and recolours with the palette switcher', asyn
   const thumb = page.locator('a.g-card').first().locator('svg');
   await expect(thumb).toBeVisible();
   const before = await thumb.innerHTML();
-  await page.getByRole('button', { name: 'Voltage' }).click();
+  await page.getByRole('button', { name: 'Ember' }).click();
   await expect.poll(async () => thumb.innerHTML()).not.toBe(before);
   await page.getByRole('button', { name: 'Headline' }).click();
   await expect(page.locator('.g-card')).toHaveCount(22);
   expect(errors).toEqual([]);
 });
 
+test('home page filters wrap under the first option, never under the label', async ({ page }) => {
+  for (const width of [360, 500, 760]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    for (const name of ['Palette', 'Family', 'Kind']) {
+      const lefts = await page.getByRole('group', { name, exact: true }).locator('button').evaluateAll((bs) => {
+        const rows = new Map<number, number>();
+        for (const b of bs) {
+          const r = b.getBoundingClientRect();
+          rows.set(Math.round(r.top), Math.min(rows.get(Math.round(r.top)) ?? Infinity, Math.round(r.left)));
+        }
+        return [...rows.values()];
+      });
+      if (width === 360) expect(lefts.length, name).toBeGreaterThan(1);
+      expect(new Set(lefts).size, `${name} at ${width}`).toBe(1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sideways at ${width}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('Replay animations plays the charts on screen, and the rest when scrolled to', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+  const first = page.locator('a.g-card svg').first();
+  await expect(first).toBeVisible();
+  const still = await first.innerHTML();
+  await page.waitForTimeout(400);
+  expect(await first.innerHTML()).toBe(still);
+  const moving = async (n: number) => {
+    const svg = page.locator('a.g-card').nth(n).locator('svg');
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      seen.add(await svg.innerHTML());
+      await page.waitForTimeout(50);
+    }
+    return seen.size;
+  };
+  await page.getByRole('button', { name: 'Replay animations' }).click();
+  expect(await moving(0)).toBeGreaterThan(3);
+  await page.locator('a.g-card').nth(30).scrollIntoViewIfNeeded();
+  expect(await moving(30)).toBeGreaterThan(3);
+  // and it can be pressed again
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(3500);
+  await page.getByRole('button', { name: 'Replay animations' }).click();
+  expect(await moving(0)).toBeGreaterThan(3);
+  expect(errors).toEqual([]);
+});
+
 for (const id of DEEP) {
   test.describe(id, () => {
-    test('renders in all four palettes without errors', async ({ page }) => {
+    test('renders in every palette without errors', async ({ page }) => {
       const errors = trackErrors(page);
       await page.goto(`/chart/${id.toLowerCase()}`);
       const svg = page.locator('.artboard svg');
@@ -96,7 +145,7 @@ for (const id of DEEP) {
       await page.goto('/');
       const html = await inApp<string>(
         page,
-        `async ({ reg, theme, code }, id) => code.htmlPage({ def: reg.getChart(id), data: undefined, settings: { title: 'Exported title' }, theme: theme.PRESETS.orchard }, 'embed')`,
+        `async ({ reg, theme, code }, id) => code.htmlPage({ def: reg.getChart(id), data: undefined, settings: { title: 'Exported title' }, theme: theme.PRESETS.almanac }, 'embed')`,
         id,
       );
       expect(html.startsWith('<!--')).toBe(true);
@@ -114,7 +163,7 @@ for (const id of DEEP) {
 
     test('React export is valid TSX and says where it was made', async ({ page }) => {
       await page.goto('/');
-      const tsx = await inApp<string>(page, `async ({ reg, theme, code }, id) => code.reactExport({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.graphite }, 'google', 'tsx')`, id);
+      const tsx = await inApp<string>(page, `async ({ reg, theme, code }, id) => code.reactExport({ def: reg.getChart(id), data: undefined, settings: {}, theme: theme.PRESETS.linen }, 'google', 'tsx')`, id);
       expect(tsx.startsWith('// ')).toBe(true);
       expect(tsx).toContain('// Made with Graphit.');
       expect(tsx).not.toContain('polyform');
@@ -129,7 +178,7 @@ for (const id of DEEP) {
         page,
         `async ({ reg, share }, id) => {
           const def = reg.getChart(id);
-          const doc = { settings: { title: 'Shared title', animEnabled: false }, themeId: 'lagoon' };
+          const doc = { settings: { title: 'Shared title', animEnabled: false }, themeId: 'delft' };
           const json = share.settingsFile(id, def.name, doc, def.defaultData, { ...def.defaultSettings, ...doc.settings });
           return { hash: share.encodeState(id, doc), json, back: share.parseSettingsFile(json) };
         }`,
@@ -169,12 +218,12 @@ for (const id of DEEP) {
       await expect(title).toHaveValue(original);
       await page.keyboard.press('Control+Shift+z');
       await expect(title).toHaveValue('Changed');
-      await page.keyboard.press('4');
-      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Voltage');
+      await page.keyboard.press('7');
+      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Ember');
       // typing in a box must not trigger shortcuts
       await title.fill('');
       await title.type('R1');
-      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Voltage');
+      await expect(page.locator('.pal[aria-pressed="true"]')).toContainText('Ember');
       await page.getByRole('button', { name: 'Reset to defaults' }).click();
     });
   });
@@ -271,10 +320,10 @@ test('every font loads, outlines in SVG exports, and links to Google Fonts or em
       page,
       `async ({ reg, theme, svg, code }, id, family) => {
         const def = reg.getChart(id);
-        const input = { theme: theme.PRESETS.graphite, settings: { fontFamily: family } };
+        const input = { theme: theme.PRESETS.linen, settings: { fontFamily: family } };
         const markup = await svg.exportSvg(def, input, { frame: 'final', progress: 1, background: 'fill', text: 'outlined' });
         const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
-        const snippet = await code.htmlSnippet({ def, data: undefined, settings: { fontFamily: family }, theme: theme.PRESETS.graphite }, 'google');
+        const snippet = await code.htmlSnippet({ def, data: undefined, settings: { fontFamily: family }, theme: theme.PRESETS.linen }, 'google');
         return { texts: doc.querySelectorAll('text').length, paths: doc.querySelectorAll('path').length,
           google: snippet.includes('fonts.googleapis.com/css2?family=' + family.replace(/ /g, '+')),
           embedded: snippet.includes("font-family:'" + family + "'") && snippet.includes('font/woff2;base64'),
@@ -300,7 +349,7 @@ test('video export writes real MP4 and WebM files with the requested settings', 
       page,
       `async ({ reg, theme, video }, id, format, fps, scale) => {
         const def = reg.getChart(id);
-        const res = await video.exportVideo(def, { theme: theme.PRESETS.voltage }, { scale, fps, duration: 0, hold: 0.5, loops: 1, background: '', format }, () => {});
+        const res = await video.exportVideo(def, { theme: theme.PRESETS.ember }, { scale, fps, duration: 0, hold: 0.5, loops: 1, background: '', format }, () => {});
         const probe = await video.probeVideo(res.blob);
         return { probe, expect: { seconds: res.seconds, width: res.width, height: res.height } };
       }`,
