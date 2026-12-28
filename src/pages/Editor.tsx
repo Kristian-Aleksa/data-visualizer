@@ -12,7 +12,8 @@ import { ColourPanel } from '../ui/ColourPanel';
 import { SchemaFields, Section } from '../ui/controls';
 import { DataPanel } from '../ui/DataPanel';
 import { ExportPanel, ShortcutList, type ExportHandle } from '../ui/ExportPanel';
-import { IconFile, IconLink, IconMoon, IconNext, IconPrev, IconRedo, IconReset, IconSun, IconUndo } from '../ui/icons';
+import { IconFile, IconLink, IconNext, IconPrev, IconRedo, IconReset, IconUndo } from '../ui/icons';
+import { ThemeButton } from '../ui/ThemeButton';
 import { useChartModel } from '../ui/model';
 import { Preview, type PreviewHandle } from '../ui/Preview';
 
@@ -176,7 +177,6 @@ export default function Editor() {
     store.setSetting(chartId, key, v === undefined || v === def.defaultSettings[key] ? undefined : v, key);
   };
   const fields = (group: string) => def.settingsSchema.filter((f) => f.group === group);
-  const ui = store.uiTheme;
 
   return (
     <div className="editor" data-tab={tab}>
@@ -197,9 +197,7 @@ export default function Editor() {
         <span className="sep hide-narrow" />
         <button className="btn small hide-narrow" onClick={shareLink} title="Copy share link (L)"><IconLink /> Share link</button>
         <button className="icon-btn" onClick={() => fileRef.current?.click()} title="Open settings file" aria-label="Open settings file"><IconFile /></button>
-        <button className="icon-btn" onClick={() => store.setUiTheme(ui === 'system' ? 'light' : ui === 'light' ? 'dark' : 'system')} title={`App theme: ${ui}`} aria-label="Switch light or dark mode">
-          {ui === 'dark' ? <IconMoon /> : <IconSun />}
-        </button>
+        <ThemeButton />
         <button className="icon-btn" onClick={() => setShowKeys((v) => !v)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style={{ fontWeight: 700 }}>?</span></button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => openSettings(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
       </header>

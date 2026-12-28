@@ -75,6 +75,20 @@ const framesOf = async (page: Page, n: number) => {
   return seen.size;
 };
 
+test('the search box and Replay animations share a row at every width, up to the right edge of the charts', async ({ page }) => {
+  await page.goto('/');
+  const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+  for (const width of [320, 360, 380, 390, 430, 460, 470, 500, 620, 760, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [search, replay, grid] = [await box('.search'), await box('.g-replay'), await box('.g-grid')];
+    expect(Math.abs(search.y + search.height / 2 - (replay.y + replay.height / 2)), `same row at ${width}`).toBeLessThanOrEqual(1);
+    expect(search.x + search.width, `no overlap at ${width}`).toBeLessThan(replay.x);
+    expect(search.width, `room to type at ${width}`).toBeGreaterThan(125);
+    expect(Math.abs(replay.x + replay.width - (grid.x + grid.width)), `right edge at ${width}`).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sideways at ${width}`).toBeLessThanOrEqual(0);
+  }
+});
+
 test('home page animations play on every load, when scrolled to, and with Replay animations', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
@@ -106,6 +120,37 @@ test('home page shows finished charts to people who prefer less motion, until th
   await page.getByRole('button', { name: 'Replay animations' }).click();
   expect(await framesOf(page, 0)).toBeGreaterThan(3);
 });
+
+for (const device of ['light', 'dark'] as const) {
+  test(`every click on the light and dark button switches the look, on a ${device} device`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: device });
+    const look = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+    const other = device === 'light' ? 'dark' : 'light';
+    const button = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
+    for (const path of ['/', '/chart/e01']) {
+      await page.goto(path);
+      await expect(button).toBeVisible();
+      expect(await look()).toBe(device);
+      for (const want of [other, device, other, device]) {
+        await expect(button).toHaveAccessibleName(`Switch to ${want} mode`);
+        await button.click();
+        await expect.poll(look).toBe(want);
+      }
+    }
+    // the choice is kept after a reload
+    await button.click();
+    await page.reload();
+    await expect.poll(look).toBe(other);
+    await button.click();
+    await expect.poll(look).toBe(device);
+    // back on the device's own mode, the app follows the device
+    await page.emulateMedia({ colorScheme: other });
+    await expect.poll(look).toBe(other);
+    await expect(button).toHaveAccessibleName(`Switch to ${device} mode`);
+    await button.click();
+    await expect.poll(look).toBe(device);
+  });
+}
 
 for (const id of DEEP) {
   test.describe(id, () => {
